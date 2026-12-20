@@ -147,7 +147,7 @@ After generation, you can:
 - The more detail in your issue description, the better the prompt
 - SeaForge reads comments too, so add visual direction in a comment if you want
 - Each generation costs 1 credit (20 free total). Add your own API key for unlimited
-- You can upload a reference image (e.g. your app icon) and say _"use this for theme because this is my app icon"_ — SeaForge will analyze it and incorporate the visual style into the prompt
+- You can upload a reference image (e.g. your app icon) and say _"use this for theme because this is my app icon"_ - SeaForge will analyze it and incorporate the visual style into the prompt
 
 ### Example conversation
 
@@ -178,7 +178,7 @@ Here's what a real Rovo conversation looks like:
 >
 > **Model:** Nano Banana 3
 > **Ratio:** 16:9
-> **Prompt:** A wide cinematic README banner featuring the SeaForge mascot — a cheerful, bright blue 3D octopus — orchestrating a digital forge...
+> **Prompt:** A wide cinematic README banner featuring the SeaForge mascot - a cheerful, bright blue 3D octopus - orchestrating a digital forge...
 >
 > **You:** confirm → _(image generated with the themed prompt)_
 
