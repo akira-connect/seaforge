@@ -5,7 +5,7 @@
 > | Version     | App ID                                 | manifest.yml ARI                                                | Purpose                            |
 > | ----------- | -------------------------------------- | --------------------------------------------------------------- | ---------------------------------- |
 > | Marketplace | `054dd518-c052-4f9c-ba5c-4d82e718cb5c` | `ari:cloud:ecosystem::app/054dd518-c052-4f9c-ba5c-4d82e718cb5c` | Published on Atlassian Marketplace |
-> | Hackathon   | `dd458d0d-44ec-4274-9e40-0e52a41d55a1` | `ari:cloud:ecosystem::app/dd458d0d-44ec-4274-9e40-0e52a41d55a1` | Direct install link (Codegeist)    |
+> | Hackathon   | `dd458d0d-44ec-4274-9e40-0e52a41d55a1` | `ari:cloud:ecosystem::app/dd458d0d-44ec-4274-9e40-0e52a41d55a1` | Direct install link                |
 >
 > **Default manifest.yml uses Hackathon app ID.** Switch `app.id` before deploying.
 >

@@ -70,10 +70,11 @@ Turn your work context into production visuals. Rovo reads your Jira issues and 
 - [F. Source Files](#f-source-files)
 - [G. Quickstart](#g-quickstart)
 - [H. Testing](#h-testing)
-- [I. Security](#i-security)
-- [J. Deployment](#j-deployment)
-- [K. Changelog](#k-changelog)
-- [L. License](#l-license)
+- [I. Deployment](#i-deployment)
+- [J. Security](#j-security)
+- [K. Community](#k-community)
+- [L. Changelog](#l-changelog)
+- [M. License](#m-license)
 
 ---
 
@@ -132,7 +133,7 @@ User asks: "I need a banner for this README description" on a Jira issue with la
 
 ## C. Image Generation
 
-SeaForge uses a two-provider generation pipeline. The user never selects a provider manually — it is auto-detected from their API key prefix (`bye_` = BabySea, `key_` = Runway). Without a key, the Runway free tier is used.
+SeaForge uses a two-provider generation pipeline. The user never selects a provider manually, it is auto-detected from their API key prefix (`key_` = Runway, `bye_` = BabySea). Without a key, the Runway free tier is used.
 
 ### Pipeline
 
@@ -285,25 +286,7 @@ pnpm format        # Prettier check
 pnpm lint          # Forge lint
 ```
 
-## I. Security
-
-SeaForge keeps its runtime safeguards in code:
-
-- **User authorization**: Every action handler AND UI resolver that calls `asApp()` (quota, app properties) first verifies the user via `api.asUser().requestJira(/rest/api/3/myself)` with accountId mismatch detection. This satisfies Atlassian EcoScanner authorization requirements.
-- **UI panel parity**: The Jira/Confluence panel `runwayGenerate` resolver enforces the same authorization, quota, and dedup protections as the Rovo action handlers.
-- **User-scoped Jira reads**: All Jira REST calls in the UI resolver use `api.asUser().requestJira(route\`...\`)` to respect user permissions (not app identity).
-- Runway and BabySea service keys stored as encrypted Forge environment variables
-- Personal API keys stored in Forge secret storage (`kvs.setSecret`), scoped by Atlassian account ID
-- API keys validated against provider health endpoint before storage
-- Jira attachments use context-authoritative issue keys (not payload-supplied)
-- Confluence uploads use `api.asUser().requestConfluence()` with `write:confluence-file` scope
-- Free-tier quota uses Forge App Properties (`/rest/forge/1/app/properties`), site-scoped, shared across Jira and Confluence. PUT 201 vs 200 distinguishes create from update.
-- Dedup lock prevents Rovo dual-dispatch from burning duplicate credits. Per-accountId lock with `FAIL_IF_EXISTS`, TTL-based stale recovery, and result replay ensures only one generation runs per request regardless of dispatch timing (measured 21+ second gaps in production).
-- External fetch restricted to whitelisted Runway and BabySea domains:
-  - **Runway**: `*.runwayml.com`, `*.runwayml.cloud`, `api.runwayml.com`, `api.dev.runwayml.com`, S3 buckets (`runway-datasets`, `runway-uploads-prod`), CloudFront distributions
-  - **BabySea**: `*.babysea.ai`, `*.babysea.delivery`, `us.babysea.ai`, `api.us.babysea.ai`, `app.us.babysea.ai`, `us.babysea.delivery`, `api.us.babysea.delivery`, `cdn.babysea.live`
-
-## J. Deployment
+## I. Deployment
 
 ### Environment variables
 
@@ -317,7 +300,7 @@ BABYSEA_API_BASE_URL=https://api.us.babysea.ai
 
 ### Deploy to both app IDs
 
-SeaForge maintains two app registrations: Marketplace (published listing) and Hackathon (direct install link for Codegeist judges). Both share the same codebase — switch `app.id` in `manifest.yml` before deploying.
+SeaForge maintains two app registrations: Marketplace (published listing) and Hackathon (direct install link). Both share the same codebase, switch `app.id` in `manifest.yml` before deploying.
 
 ```bash
 # 1. Switch manifest.yml to Marketplace ARI
@@ -359,10 +342,32 @@ forge install --non-interactive --upgrade --site your-site.atlassian.net --produ
 forge install --non-interactive --upgrade --site your-site.atlassian.net --product confluence --environment production
 ```
 
-## K. Changelog
+## J. Security
 
-See [`CHANGELOG.md`](CHANGELOG.md) to track releases and version history.
+SeaForge keeps its runtime safeguards in code:
 
-## L. License
+- **User authorization**: Every action handler AND UI resolver that calls `asApp()` (quota, app properties) first verifies the user via `api.asUser().requestJira(/rest/api/3/myself)` with accountId mismatch detection. This satisfies Atlassian EcoScanner authorization requirements.
+- **UI panel parity**: The Jira/Confluence panel `runwayGenerate` resolver enforces the same authorization, quota, and dedup protections as the Rovo action handlers.
+- **User-scoped Jira reads**: All Jira REST calls in the UI resolver use `api.asUser().requestJira(route\`...\`)` to respect user permissions (not app identity).
+- Runway and BabySea service keys stored as encrypted Forge environment variables
+- Personal API keys stored in Forge secret storage (`kvs.setSecret`), scoped by Atlassian account ID
+- API keys validated against provider health endpoint before storage
+- Jira attachments use context-authoritative issue keys (not payload-supplied)
+- Confluence uploads use `api.asUser().requestConfluence()` with `write:confluence-file` scope
+- Free-tier quota uses Forge App Properties (`/rest/forge/1/app/properties`), site-scoped, shared across Jira and Confluence. PUT 201 vs 200 distinguishes create from update.
+- Dedup lock prevents Rovo dual-dispatch from burning duplicate credits. Per-accountId lock with `FAIL_IF_EXISTS`, TTL-based stale recovery, and result replay ensures only one generation runs per request regardless of dispatch timing (measured 21+ second gaps in production).
+- External fetch restricted to whitelisted Runway and BabySea domains:
+  - **Runway**: `*.runwayml.com`, `*.runwayml.cloud`, `api.runwayml.com`, `api.dev.runwayml.com`, S3 buckets (`runway-datasets`, `runway-uploads-prod`), CloudFront distributions
+  - **BabySea**: `*.babysea.ai`, `*.babysea.delivery`, `us.babysea.ai`, `api.us.babysea.ai`, `app.us.babysea.ai`, `us.babysea.delivery`, `api.us.babysea.delivery`, `cdn.babysea.live`
+
+## K. Community
+
+Issues, pull requests, design discussion, and security reports should follow [`CONTRIBUTING.md`](CONTRIBUTING.md), [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md), and [`SECURITY.md`](SECURITY.md).
+
+## L. Changelog
+
+See [`CHANGELOG.md`](CHANGELOG.md) to track releases and public contract changes.
+
+## M. License
 
 [Apache License 2.0](LICENSE).

@@ -572,7 +572,7 @@ pattern already used by `readPage`with`api.asUser().requestConfluence()`.
 ### Changed
 
 - Submission updated: dual-provider description, 11 tools/actions, Runway as default free tier, correct testing instructions with SeaForge branding.
-- README updated: MCP tools 8 to 11, Rovo actions 8 to 11 in Codegeist bonus table.
+- README updated: MCP tools 8 to 11, Rovo actions 8 to 11.
 - Built-with tags expanded: added Runway API for Google, OpenAI, and Runway models.
 
 ## [7.8.0] - 2026-12-12
