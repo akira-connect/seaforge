@@ -1,0 +1,46 @@
+{
+  "name": "seaforge",
+  "version": "8.23.0",
+  "description": "Turn your work context into production visuals. Rovo reads your Jira issues and Confluence pages, generates images through Runway and BabySea, and delivers them back with full provenance.",
+  "private": true,
+  "license": "Apache-2.0",
+  "homepage": "https://babysea.ai",
+  "keywords": [
+    "babysea",
+    "atlassian",
+    "forge",
+    "rovo",
+    "jira",
+    "confluence",
+    "ai-generation",
+    "image-generation",
+    "teamwork-graph"
+  ],
+  "scripts": {
+    "test": "node --test test/**/*.test.js",
+    "format": "prettier --check \"**/*.{js,jsx,mjs,json,md,yml,yaml}\"",
+    "format:fix": "prettier --write \"**/*.{js,jsx,mjs,json,md,yml,yaml}\"",
+    "lint": "forge lint",
+    "deploy": "forge deploy",
+    "deploy:approve": "forge deploy --approve MAJOR_VERSION_RULE --non-interactive",
+    "install:jira": "forge install --site babysea.atlassian.net --product jira --environment development --non-interactive",
+    "install:confluence": "forge install --site babysea.atlassian.net --product confluence --environment development --non-interactive",
+    "upgrade": "forge install --upgrade --site babysea.atlassian.net --product jira --environment development --non-interactive && forge install --upgrade --site babysea.atlassian.net --product confluence --environment development --non-interactive",
+    "logs": "forge logs --environment development --non-interactive",
+    "variables": "forge variables list --environment development --non-interactive"
+  },
+  "dependencies": {
+    "@forge/api": "catalog:",
+    "@forge/bridge": "catalog:",
+    "@forge/kvs": "catalog:",
+    "@forge/react": "catalog:",
+    "@forge/resolver": "catalog:",
+    "@forge/teamwork-graph": "catalog:",
+    "react": "catalog:"
+  },
+  "devDependencies": {
+    "@babel/preset-react": "catalog:",
+    "@types/react": "catalog:",
+    "prettier": "catalog:"
+  }
+}

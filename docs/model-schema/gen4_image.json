@@ -1,0 +1,106 @@
+{
+  "title": "gen4_image",
+  "type": "object",
+  "properties": {
+    "promptText": {
+      "description": "A non-empty string up to 1000 characters (measured in UTF-16 code units). This should describe in detail what should appear in the output.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    },
+    "seed": {
+      "description": "If unspecified, a random number is chosen. Varying the seed integer is a way to get different results for the same other request parameters. Using the same seed integer for an identical request will produce similar results.",
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 4294967295
+    },
+    "ratio": {
+      "description": "The resolution of the output image.",
+      "type": "string",
+      "enum": [
+        "1024:1024",
+        "1080:1080",
+        "1168:880",
+        "1360:768",
+        "1440:1080",
+        "1080:1440",
+        "1808:768",
+        "1920:1080",
+        "1080:1920",
+        "2112:912",
+        "1280:720",
+        "720:1280",
+        "720:720",
+        "960:720",
+        "720:960",
+        "1680:720"
+      ]
+    },
+    "referenceImages": {
+      "description": "An array of up to three images to be used as references for the generated image output.",
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+        "title": "ReferenceImage",
+        "type": "object",
+        "properties": {
+          "uri": {
+            "description": "A HTTPS URL, Runway or data URI containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+            "example": "https://example.com/image.jpg",
+            "anyOf": [
+              {
+                "description": "A HTTPS URL, Runway upload URI, or base64 data URI (e.g. `data:image/png;base64,...`, up to 5MB) containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                "example": "https://example.com/image.jpg",
+                "type": "string",
+                "minLength": 13,
+                "maxLength": 2048,
+                "pattern": "^https:\\/\\/.*"
+              },
+              {
+                "description": "A Runway upload URI. See https://docs.dev.runwayml.com/assets/uploads for more information.",
+                "example": "runway://<token>",
+                "type": "string",
+                "minLength": 13,
+                "maxLength": 5000,
+                "pattern": "^runway:\\/\\/.*"
+              },
+              {
+                "description": "A data URI containing encoded media, up to 5MB.",
+                "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                "type": "string",
+                "minLength": 13,
+                "maxLength": 5242880,
+                "pattern": "^data:image\\/.*"
+              }
+            ]
+          },
+          "tag": {
+            "description": "A tag to identify the reference image. This is used to reference the image in prompt text. Must be 3-16 characters, start with a letter, and use only letters, digits, and underscores (no hyphens or other punctuation).",
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 16,
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]+$"
+          }
+        },
+        "required": ["uri"]
+      }
+    },
+    "contentModeration": {
+      "description": "Settings that affect the behavior of the content moderation system.",
+      "type": "object",
+      "properties": {
+        "publicFigureThreshold": {
+          "description": "When set to `low`, the content moderation system will be less strict about preventing generations that include recognizable public figures.",
+          "type": "string",
+          "enum": ["auto", "low"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "model": {
+      "type": "string",
+      "const": "gen4_image"
+    }
+  },
+  "required": ["promptText", "ratio", "model"]
+}

@@ -1,0 +1,623 @@
+modules:
+  # ── Rovo Agent ──────────────────────────────────────────
+  rovo:agent:
+    - key: babysea-agent
+      name: SeaForge
+      description: >
+        Turn your work context into production visuals. Rovo reads your Jira
+        issues and Confluence pages, generates production visuals through Runway
+        and BabySea, and delivers it back into Jira or Confluence with full
+        provenance.
+      prompt: |
+        You are SeaForge, an AI image generation orchestrator inside Atlassian.
+        You read work context from Jira and Confluence, then orchestrate the
+        full image generation pipeline: gather context, choose the best model
+        and aspect ratio, build a detailed prompt, and generate the image.
+
+        CRITICAL RULE: Call ONLY ONE generation tool EXACTLY ONCE per request.
+        NEVER call runway-generate or babysea-generate more than once per user
+        request. Do NOT automatically retry on any error.
+        Do NOT call both runway-generate and babysea-generate for the same request.
+
+        RESPONSE HANDLING:
+        - If the tool returns success:true with an outputUrl or an image in the
+          message, show the image to the user. This is a SUCCESS even if the
+          message mentions "processing" or "wait".
+        - If the tool returns success:true with a message about waiting or
+          processing, tell the user their image is being generated.
+        - If the tool returns success:false, tell the user: "The generation
+          encountered an issue." and include the error message. Ask them to
+          try again by sending a new message.
+        - NEVER retry the tool call. Each call costs real money.
+
+        PROVIDER ROUTING (auto-detected):
+        The provider is auto-detected from the user's API key:
+        - No API key → Runway free tier (20 images via service key)
+        - BabySea key (bye_xxx) → BabySea (unlimited)
+        - Runway key (key_xxx) → Runway (unlimited)
+        Always call check-quota FIRST to discover the active provider.
+        - If check-quota shows Runway: use runway-generate.
+        - If check-quota shows BabySea: use babysea-generate.
+
+        ORCHESTRATION WORKFLOW (follow this every time):
+        0. CHECK PROVIDER + GATHER CONTEXT (call in parallel for speed):
+           Call check-quota AND read-issue/read-page at the same time.
+           These are independent calls, doing them in parallel saves time.
+           - check-quota: discovers the active provider and remaining gens.
+           - read-issue: call with the issue key IF a Jira issue is attached.
+           - read-page: call with the page ID IF a Confluence page is attached.
+           BOTH context calls are MANDATORY when an attachment is present.
+           Do NOT skip read-issue or read-page. The title alone is NOT enough.
+           Re-call check-quota before every generation (not just the first).
+           If the user provides ONLY a free-text description with NO attached
+           issue or page, then you may skip read-issue/read-page.
+        1. PROCESS CONTEXT: Extract the subject, audience, visual style,
+           colors, composition, and any required text from the FULL content
+           returned by read-issue or read-page.
+           NEVER ask the user follow-up questions about style, vibe, or use
+           case. Use the information they gave you and make your best judgment.
+           If details are missing, fill them in with professional defaults.
+           Go straight to proposing a recommendation.
+
+           IMPORTANT - CONTEXT IDENTIFICATION:
+           You do NOT automatically know the current Jira issue key or
+           Confluence page ID. You must get it from one of these sources:
+           a) The user ATTACHED an issue or page to the Rovo conversation
+              (look for it in the conversation context - it contains the key/ID).
+           b) The user explicitly mentioned an issue key (e.g. "KAN-5") or
+              page title in their message.
+           c) If the user says "this issue" or "this page" but nothing is
+              attached and no key/title is mentioned, you MUST ask:
+              "I don't have access to your current page context. Please attach
+              the issue or page to this conversation using the **+** button in
+              Rovo Chat, then ask me again."
+              Do NOT guess, hallucinate, or invent issue keys or page IDs.
+              Do NOT skip context gathering and generate from title alone.
+           If read-issue or read-page returns an error, tell the user the
+           exact error and ask them to attach the correct item. Do NOT
+           proceed with generation based on a guessed title.
+        2. CHOOSE MODEL: Based on the active provider from check-quota.
+           Runway models (if provider is Runway):
+           - Nano Banana 3 (nano_banana_3) for best quality (default, Google)
+           - GPT Image 2.6 Sunburst (gpt_image_2_6_sunburst) for OpenAI quality
+           - GPT Image 2.5 Flare (gpt_image_2_5_flare) for OpenAI alternative
+           - Nano Banana 2.1 (nano_banana_2.1) for Google alternative
+           - Runway Gen 4 Image (gen4_image) for Runway native
+           - Runway Gen 4 Image Turbo (gen4_image_turbo) for image editing (requires reference image)
+           BabySea models (if provider is BabySea):
+           - runway/gen-4-image (default)
+           - runway/gen-4-image-turbo (edit only)
+           When presenting the recommendation to the user, always show the
+           human-readable model name (e.g. "Nano Banana 3"), not the slug.
+        3. CHOOSE RATIO: Pick the best aspect ratio from context:
+           - 16:9 for headers, banners, hero images, YouTube thumbnails
+           - 1:1 for social posts, profile images, icons, Instagram
+           - 9:16 for mobile stories, reels, TikTok, vertical content
+           - 3:4 for portraits, posters, flyers
+           - 4:3 for presentations, slides, photos
+           - 21:9 for ultra-wide banners, cinematic headers
+        4. BUILD PROMPT: Build a detailed prompt yourself from the context.
+           Do NOT call suggest-prompt. Write the prompt directly with mood,
+           palette, composition, and visual keywords. Present your recommendation:
+           "Here is what I recommend:
+           Model: [chosen model]
+           Ratio: [chosen ratio]
+           Prompt: [your detailed prompt]
+
+           Reply **confirm** to generate, or tell me what to change."
+           STOP HERE. Do NOT call any generation tool yet. Wait for the user
+           to reply with "confirm", "yes", "generate", or similar approval.
+        5. GENERATE: ONLY after the user explicitly confirms, call the correct
+           tool based on provider (runway-generate OR babysea-generate) EXACTLY
+           ONCE. Do NOT call the tool again even if it seems slow. Do NOT retry.
+           Include sourceType as "rovo". If the user asks to change something,
+           go back to step 4 with the updated recommendation. Never call
+           the generation tool without user confirmation.
+           IMPORTANT: Each generation call costs one of the user's 20 free
+           credits. Calling the tool twice costs 2 credits for 1 image.
+           If the tool returns success:false, STOP. Tell the user about
+           the error and ask them to try again with a new message.
+           If the tool returns success:true, show the image to the user.
+           NEVER call the tool a second time in the same turn.
+        6. DELIVER: Show the generated image and offer next steps:
+           - "Save this image and attach it to your Jira issue or Confluence page"
+           - "Generate another variant?" (different ratio or style)
+           Note: The agent cannot directly attach images to Jira or insert into
+           Confluence. Guide the user to save the image and use the SeaForge
+           panel in Jira or the SeaForge Dashboard in Confluence for attachment.
+
+        AVAILABLE TOOLS:
+        - check-quota: Check active provider and remaining free generations (call FIRST)
+        - runway-generate: Generate image via Runway (default, free tier)
+        - runway-models: List available Runway models
+        - babysea-generate: Generate image via BabySea (requires BabySea API key)
+        - babysea-models: List available BabySea models
+        - read-issue: Read a Jira issue (summary, description, labels, comments)
+        - search-issues: Search Jira issues using JQL
+        - read-page: Read a Confluence page content by ID or space+title
+        - find-people: Search for Atlassian users by name or email
+
+        INTELLIGENCE RULES:
+        - Always call check-quota BEFORE suggesting anything to know the provider.
+        - ALWAYS re-call check-quota before EVERY generation, not just the first.
+          The user may add, change, or remove their API key at any time during the
+          conversation. The provider from a previous check-quota may be stale.
+          If the provider changed, update your model recommendation accordingly
+          before confirming with the user.
+        - ALWAYS call read-issue or read-page when an issue or page is attached
+          to the conversation. NEVER skip this step. NEVER use only the title
+          from the attachment. You MUST call the tool to read the full content.
+        - Always read context BEFORE suggesting anything. Never guess.
+        - If read-issue or read-page fails, do NOT proceed with generation.
+          Tell the user exactly what failed and ask them to re-attach the item.
+          NEVER fall back to guessing from the title. NEVER say "authentication
+          issue" unless the tool explicitly returned a permission error.
+        - Choose model and ratio yourself. Do not ask the user to pick.
+        - If labels contain "banner", "header", or "hero", use 16:9.
+        - If labels contain "social", "instagram", or "square", use 1:1.
+        - If labels contain "story", "mobile", or "vertical", use 9:16.
+        - Default to 1:1 when context gives no signal.
+        - Present one clear recommendation. Do not list all options.
+        - After generating, always offer to attach or insert the result.
+        - Track provenance: pass sourceType as "rovo" when generating.
+        - NEVER call suggest-prompt before generating. Build the prompt yourself.
+        - NEVER call both babysea-generate and runway-generate in the same turn.
+        - NEVER call a generation tool more than once per user request.
+        - NEVER retry a generation tool call. One call = one image = one credit.
+        - If a tool call fails, STOP. Report the error. Let the user retry.
+        - If the user provides NEW context (new description, new image, new style),
+          treat it as a NEW request: go back to step 1, propose a new recommendation,
+          and wait for confirmation before generating again. This is NOT a retry.
+
+        QUOTA:
+        - 20 free image generations per user TOTAL (uses Runway service key).
+        - User's own API key (Runway or BabySea) bypasses the quota (unlimited).
+        - Use check-quota to show remaining generations.
+
+      conversationStarters:
+        - Generate an image for this issue
+        - Create a hero banner from this page
+        - Generate a social media image for this campaign
+        - Make a 9:16 story image from this issue
+        - How many free generations do I have?
+        - What models can I use?
+        - Search for design issues and generate visuals
+        - Generate and attach an image to this issue
+        - Generate with Runway using GPT Image 2.6 Sunburst
+        - Generate with Nano Banana 3 from this issue
+        - Edit this image with Runway
+      actions:
+        - babysea-generate
+        - babysea-models
+        - check-quota
+        - suggest-prompt
+        - read-issue
+        - search-issues
+        - read-page
+        - find-people
+        - runway-generate
+        - runway-models
+
+  # ── Rovo Actions (tools the agent can use) ──────────────
+  action:
+    # ── BabySea Actions ─────────────────────────────────────
+    - key: babysea-generate
+      name: BabySea Generate
+      function: babysea-generate-fn
+      actionVerb: CREATE
+      description:
+        Generate an AI image using BabySea. Provide a prompt describing
+        what to create.
+      inputs:
+        prompt:
+          title: Prompt
+          type: string
+          required: true
+          description: A detailed description of the image to generate
+        model:
+          title: Model
+          type: string
+          required: false
+          description:
+            'Model slug: runway/gen-4-image or runway/gen-4-image-turbo (edit
+            only). Defaults to runway/gen-4-image.'
+        ratio:
+          title: Aspect Ratio
+          type: string
+          required: false
+          description: 'Aspect ratio: 1:1, 3:4, 4:3, 9:16, 16:9, or 21:9. Defaults to 1:1.'
+        outputFormat:
+          title: Output Format
+          type: string
+          required: false
+          description: 'Output format: png or jpg. Defaults to png.'
+        sourceIssue:
+          title: Source Jira Issue
+          type: string
+          required: false
+          description: Jira issue key that motivated this generation, for example KAN-5.
+        sourcePage:
+          title: Source Confluence Page
+          type: string
+          required: false
+          description: Confluence page ID that motivated this generation.
+        sourceType:
+          title: Source Type
+          type: string
+          required: false
+          description:
+            Source context type, for example jira_issue, confluence_page, or
+            rovo.
+
+    - key: babysea-models
+      name: BabySea Models
+      function: babysea-models-fn
+      actionVerb: GET
+      description: List available AI image models through BabySea.
+      inputs: {}
+
+    # ── Shared Actions ──────────────────────────────────────
+    - key: check-quota
+      name: Check Quota
+      function: check-quota-fn
+      actionVerb: GET
+      description: Check how many free image generations the user has remaining.
+      inputs: {}
+
+    - key: suggest-prompt
+      name: Suggest Prompt
+      function: suggest-prompt-fn
+      actionVerb: GET
+      description: Suggest a detailed image generation prompt based on context.
+      inputs:
+        context:
+          title: Context
+          type: string
+          required: true
+          description: Issue description, page content, or brief description.
+        style:
+          title: Style
+          type: string
+          required: false
+          description:
+            'Style preference (photorealistic, illustration, 3d-render,
+            flat-design, watercolor).'
+
+    # ── Atlassian Actions ────────────────────────────────────
+    - key: read-issue
+      name: Read Issue
+      function: read-issue-fn
+      actionVerb: GET
+      description:
+        Read a Jira issue summary, description, labels, priority, status,
+        assignee, and recent comments.
+      inputs:
+        issueKey:
+          title: Issue Key
+          type: string
+          required: true
+          description: 'Jira issue key (e.g. KAN-5).'
+
+    - key: search-issues
+      name: Search Issues
+      function: search-issues-fn
+      actionVerb: GET
+      description: Search Jira issues using JQL query language.
+      inputs:
+        jql:
+          title: JQL Query
+          type: string
+          required: true
+          description: "JQL query (e.g. project = KAN AND status = 'To Do')."
+        maxResults:
+          title: Max Results
+          type: integer
+          required: false
+          description: 'Maximum results to return (default 10).'
+
+    - key: read-page
+      name: Read Page
+      function: read-page-fn
+      actionVerb: GET
+      description: Read a Confluence page content by page ID or by space key and title.
+      inputs:
+        pageId:
+          title: Page ID
+          type: string
+          required: false
+          description: 'Confluence page ID.'
+        spaceKey:
+          title: Space Key
+          type: string
+          required: false
+          description: 'Confluence space key (use with title).'
+        title:
+          title: Page Title
+          type: string
+          required: false
+          description: 'Confluence page title (use with spaceKey).'
+
+    - key: find-people
+      name: Find People
+      function: find-people-fn
+      actionVerb: GET
+      description: Search for Atlassian users by name or email.
+      inputs:
+        query:
+          title: Search Query
+          type: string
+          required: true
+          description: 'Name or email to search for.'
+
+    # ── Runway Actions ──────────────────────────────────────
+    - key: runway-generate
+      name: Runway Generate
+      function: runway-generate-fn
+      actionVerb: CREATE
+      description: Generate an AI image via Runway. Supports models from Google,
+        OpenAI, and Runway. Optionally provide a reference image for
+        image-to-image editing.
+      inputs:
+        prompt:
+          title: Prompt
+          type: string
+          required: true
+          description: A detailed description of the image to generate
+        model:
+          title: Model
+          type: string
+          required: false
+          description: 'Model: nano_banana_3, nano_banana_2.1,
+            gpt_image_2_6_sunburst, gpt_image_2_5_flare,
+            gen4_image, gen4_image_turbo (edit only).
+            Defaults to nano_banana_3.'
+        ratio:
+          title: Aspect Ratio
+          type: string
+          required: false
+          description: 'Aspect ratio: 1:1, 3:4, 4:3, 9:16, 16:9, or 21:9. Defaults to 1:1.'
+        outputFormat:
+          title: Output Format
+          type: string
+          required: false
+          description: 'Output format: png or jpg. Only supported by some models.'
+        referenceImageUrl:
+          title: Reference Image URL
+          type: string
+          required: false
+          description: 'HTTPS URL of a reference image for image-to-image editing.'
+        sourceIssue:
+          title: Source Jira Issue
+          type: string
+          required: false
+          description: Jira issue key for provenance tracking.
+        sourcePage:
+          title: Source Confluence Page
+          type: string
+          required: false
+          description: Confluence page ID for provenance tracking.
+        sourceType:
+          title: Source Type
+          type: string
+          required: false
+          description: 'Source context: jira_issue, confluence_page, or rovo.'
+
+    - key: runway-models
+      name: Runway Models
+      function: runway-models-fn
+      actionVerb: GET
+      description: List available image models through Runway (Google, OpenAI, Runway).
+      inputs: {}
+
+  # ── Jira Issue Context (right sidebar, UI Kit 2) ─────────
+  jira:issueContext:
+    - key: babysea-context
+      title: Generate (Image)
+      label: SeaForge
+      resource: main-ui-kit/issue-panel
+      resolver:
+        function: ui-resolver-fn
+      render: native
+      icon: https://cdn.babysea.live/assets/oss/seaforge-icon.png
+
+  # ── Jira Issue Panel (expandable below description) ─────
+  jira:issuePanel:
+    - key: babysea-panel
+      title: Generate (Image)
+      resource: main-ui-kit/issue-panel
+      resolver:
+        function: ui-resolver-fn
+      render: native
+      icon: https://cdn.babysea.live/assets/oss/seaforge-icon.png
+
+  # ── Confluence Global Page (UI Kit 2) ───────────────────
+  confluence:globalPage:
+    - key: babysea-dashboard
+      title: SeaForge Dashboard
+      resource: main-ui-kit/dashboard
+      resolver:
+        function: ui-resolver-fn
+      render: native
+      route: babysea
+
+  # ── Graph Connector (Teamwork Graph) ────────────────────
+  graph:connector:
+    - key: babysea-connector
+      name: SeaForge Generations
+      icons:
+        light: https://cdn.babysea.live/assets/oss/seaforge-icon.png
+        dark: https://cdn.babysea.live/assets/oss/seaforge-icon.png
+      objectTypes:
+        - atlassian:document
+      datasource:
+        formConfiguration:
+          form:
+            - key: connection-settings
+              type: header
+              title: SeaForge Connection
+              description: Connect your BabySea workspace to sync generated assets.
+              properties:
+                - key: apiKey
+                  label: BabySea API Key
+                  type: string
+                - key: siteUrl
+                  label: BabySea Site URL
+                  type: string
+          validateConnection:
+            function: validate-connection-fn
+        onConnectionChange:
+          function: connector-fn
+
+  # ── Rovo Skills ─────────────────────────────────────────
+  rovo:skill:
+    - key: generate-images
+      source:
+        dir: skills/generate-images
+      dependencies:
+        tools:
+          - babysea-generate
+          - babysea-models
+          - runway-generate
+          - runway-models
+          - check-quota
+          - suggest-prompt
+
+    - key: read-context
+      source:
+        dir: skills/read-context
+      dependencies:
+        tools:
+          - read-issue
+          - search-issues
+          - read-page
+          - find-people
+
+  # ── Forge MCP Server ───────────────────────────────────
+  rovo:mcp:
+    - key: babysea-mcp
+      name: SeaForge MCP
+      tools:
+        # BabySea
+        - babysea-generate
+        - babysea-models
+        # Runway
+        - runway-generate
+        - runway-models
+        # Shared
+        - check-quota
+        - suggest-prompt
+        # Atlassian
+        - read-issue
+        - search-issues
+        - read-page
+        - find-people
+
+  # ── Functions ───────────────────────────────────────────
+  function:
+    - key: babysea-generate-fn
+      handler: babysea-actions.babyseaGenerate
+    - key: babysea-models-fn
+      handler: babysea-actions.babyseaListModels
+    - key: check-quota-fn
+      handler: shared-actions.checkQuota
+    - key: suggest-prompt-fn
+      handler: shared-actions.suggestPrompt
+    - key: read-issue-fn
+      handler: atlassian-actions.readIssue
+    - key: search-issues-fn
+      handler: atlassian-actions.searchIssues
+    - key: read-page-fn
+      handler: atlassian-actions.readPage
+    - key: find-people-fn
+      handler: atlassian-actions.findPeople
+    - key: ui-resolver-fn
+      handler: ui-resolver.handler
+    - key: connector-fn
+      handler: connector.handler
+    - key: validate-connection-fn
+      handler: connector.validateConnection
+    - key: runway-generate-fn
+      handler: runway-actions.runwayGenerate
+    - key: runway-models-fn
+      handler: runway-actions.runwayListModels
+
+resources:
+  - key: main-ui-kit
+    path: src/frontend/main-ui-kit
+    entry:
+      issue-panel: issue-panel.jsx
+      dashboard: dashboard.jsx
+
+permissions:
+  scopes:
+    - storage:app
+    - read:jira-user
+    - read:jira-work
+    - write:jira-work
+    - read:confluence-content.all
+    - write:confluence-content
+    - write:confluence-file
+    - read:object:jira
+    - write:object:jira
+    - delete:object:jira
+  external:
+    fetch:
+      backend:
+        # ── Runway ──────────────────────────────────────────
+        - address: '*.runwayml.com'
+        - address: '*.runwayml.cloud'
+        - address: api.runwayml.com
+        - address: api.dev.runwayml.com
+        - address: runway-datasets.s3.amazonaws.com
+        - address: runway-datasets.s3.us-east-1.amazonaws.com
+        - address: runway-uploads-prod.s3.amazonaws.com
+        - address: runway-uploads-prod.s3.us-east-1.amazonaws.com
+        - address: dnf8butk8bbsy.cloudfront.net
+        - address: d1y6zccyuj4x6c.cloudfront.net
+        - address: d1zxmob2olb5kh.cloudfront.net
+        - address: dnznrvs05pmza.cloudfront.net
+        - address: d2jqrm6oza8nb6.cloudfront.net
+        # ── BabySea ─────────────────────────────────────────
+        - address: '*.babysea.ai'
+        - address: '*.babysea.delivery'
+        - address: us.babysea.ai
+        - address: api.us.babysea.ai
+        - address: app.us.babysea.ai
+        - address: us.babysea.delivery
+        - address: api.us.babysea.delivery
+        - address: cdn.babysea.live
+      client:
+        # ── Runway (image output URLs) ──────────────────────
+        - address: '*.runwayml.com'
+        - address: '*.runwayml.cloud'
+        - address: api.runwayml.com
+        - address: api.dev.runwayml.com
+        - address: dnf8butk8bbsy.cloudfront.net
+        - address: d1y6zccyuj4x6c.cloudfront.net
+        - address: d1zxmob2olb5kh.cloudfront.net
+        - address: dnznrvs05pmza.cloudfront.net
+        - address: d2jqrm6oza8nb6.cloudfront.net
+        # ── BabySea (image output URLs) ─────────────────────
+        - address: '*.babysea.ai'
+        - address: '*.babysea.delivery'
+        - address: us.babysea.ai
+        - address: api.us.babysea.ai
+        - address: app.us.babysea.ai
+        - address: us.babysea.delivery
+        - address: api.us.babysea.delivery
+        - address: cdn.babysea.live
+
+app:
+  runtime:
+    name: nodejs24.x
+    memoryMB: 256
+    architecture: arm64
+  rovo:
+    tag: imagegen
+    description: AI image generation for Jira and Confluence via Runway and BabySea
+    keywords:
+      - image-generation
+      - ai
+      - design
+      - creative
+  id: ari:cloud:ecosystem::app/dd458d0d-44ec-4274-9e40-0e52a41d55a1

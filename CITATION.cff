@@ -1,0 +1,24 @@
+# This CITATION.cff file was generated with cffinit.
+# Visit https://bit.ly/cffinit to generate yours today!
+
+cff-version: 1.2.0
+title: SeaForge
+message: >-
+  If you use this software, please cite it using the metadata from this file.
+type: software
+authors:
+  - name: Randy Aries Saputra
+    email: dev@babysea.ai
+identifiers:
+  - type: url
+    value: 'https://seaforge.babysea.live'
+    description: Website
+  - type: url
+    value: 'https://gitlab.com/ariesrandy-labs3/seaforge'
+    description: Repository
+  - type: url
+    value: 'https://builder.aws.com/content/3NPDnj7JmcEX6NWPlmQa2mADUKx/seaforge-ai-image-generation-for-jira-and-confluence'
+    description: Blog
+abstract: >-
+  Turn your work context into production visuals. Rovo reads your Jira issues and Confluence pages, generates images through Runway and BabySea, and delivers them back with full provenance.
+license: Apache-2.0

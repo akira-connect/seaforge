@@ -1,0 +1,144 @@
+{
+  "title": "gpt_image_2_6_sunburst",
+  "type": "object",
+  "properties": {
+    "outputFormat": {
+      "description": "Output format. Defaults to PNG. JPEG and WebP produce smaller files; JPEG cannot have a transparent background. GIF and SVG cannot use reference images; GIF requires ratio auto.",
+      "default": "png",
+      "type": "string",
+      "enum": ["png", "jpeg", "webp", "gif", "svg"]
+    },
+    "frameCount": {
+      "description": "Number of animation frames. Only supported for GIF output.",
+      "type": "integer",
+      "minimum": 2,
+      "maximum": 16
+    },
+    "frameDurationMs": {
+      "description": "Duration of each animation frame in milliseconds. Only supported for GIF output.",
+      "type": "integer",
+      "minimum": 20,
+      "maximum": 2000
+    },
+    "promptText": {
+      "description": "A non-empty string describing the desired image.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 32000
+    },
+    "ratio": {
+      "description": "The resolution of the output image, expressed as `<width>:<height>`. Use `auto` to let the model choose.",
+      "type": "string",
+      "enum": [
+        "2048:880",
+        "1920:1088",
+        "1920:1280",
+        "1920:1440",
+        "1920:1536",
+        "1920:1920",
+        "1536:1920",
+        "1440:1920",
+        "1280:1920",
+        "1088:1920",
+        "2912:1248",
+        "2560:1440",
+        "2560:1712",
+        "2560:1920",
+        "2560:2048",
+        "2560:2560",
+        "2048:2560",
+        "1920:2560",
+        "1712:2560",
+        "1440:2560",
+        "3840:1648",
+        "3840:2160",
+        "3504:2336",
+        "3264:2448",
+        "3200:2560",
+        "2880:2880",
+        "2560:3200",
+        "2448:3264",
+        "2336:3504",
+        "2160:3840",
+        "auto"
+      ]
+    },
+    "quality": {
+      "description": "Rendering quality. Higher qualities consume more credits. Defaults to `high`.",
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "reasoningEffort": {
+      "description": "How much reasoning to use before rendering. Defaults to `high`.",
+      "type": "string",
+      "enum": ["low", "medium", "high"]
+    },
+    "background": {
+      "description": "Background treatment. Defaults to `auto`, which lets the model pick. Use `transparent` for an alpha-channel background, which `jpeg` output does not support.",
+      "type": "string",
+      "enum": ["transparent", "opaque", "auto"]
+    },
+    "referenceImages": {
+      "description": "An array of up to 16 images to be used as references for the generated image output. No two images may share the same tag. Each reference image adds 1 credit per generated image.",
+      "maxItems": 16,
+      "type": "array",
+      "items": {
+        "title": "GptImage26sunburstReferenceImage",
+        "type": "object",
+        "properties": {
+          "uri": {
+            "description": "A HTTPS URL, Runway or data URI containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+            "example": "https://example.com/image.jpg",
+            "anyOf": [
+              {
+                "description": "A HTTPS URL, Runway upload URI, or base64 data URI (e.g. `data:image/png;base64,...`, up to 5MB) containing an encoded image. See [our docs](/assets/inputs#images) on image inputs for more information.",
+                "example": "https://example.com/image.jpg",
+                "type": "string",
+                "minLength": 13,
+                "maxLength": 2048,
+                "pattern": "^https:\\/\\/.*"
+              },
+              {
+                "description": "A Runway upload URI. See https://docs.dev.runwayml.com/assets/uploads for more information.",
+                "example": "runway://<token>",
+                "type": "string",
+                "minLength": 13,
+                "maxLength": 5000,
+                "pattern": "^runway:\\/\\/.*"
+              },
+              {
+                "description": "A data URI containing encoded media, up to 5MB.",
+                "example": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==",
+                "type": "string",
+                "minLength": 13,
+                "maxLength": 5242880,
+                "pattern": "^data:image\\/.*"
+              }
+            ]
+          },
+          "tag": {
+            "description": "An optional label for the reference image. Tags are not sent to the model and cannot be used to reference images in prompt text. Instead, refer to images by their order in this array (for example, \"the first image\" or \"the second image\"). Must be 3-16 characters, start with a letter, and use only letters, digits, and underscores (no hyphens or other punctuation).",
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 16,
+            "pattern": "^[a-zA-Z][a-zA-Z0-9_]+$"
+          }
+        },
+        "required": ["uri"],
+        "additionalProperties": false
+      }
+    },
+    "outputCount": {
+      "description": "The number of images to generate (1-10). Increasing this number will affect the number of credits consumed by the generation.",
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10
+    },
+    "model": {
+      "type": "string",
+      "const": "gpt_image_2_6_sunburst"
+    }
+  },
+  "required": ["promptText", "ratio", "model"],
+  "additionalProperties": false
+}

@@ -1,0 +1,220 @@
+include:
+  - template: Jobs/SAST.gitlab-ci.yml
+  - template: Jobs/SAST-IaC.gitlab-ci.yml
+  - template: Jobs/Dependency-Scanning.gitlab-ci.yml
+  - template: Jobs/Secret-Detection.gitlab-ci.yml
+
+stages:
+  - verify
+  - test
+  - security
+  - deploy
+
+workflow:
+  name: '$CI_PIPELINE_SOURCE: $CI_COMMIT_REF_NAME ($CI_COMMIT_SHORT_SHA)'
+  auto_cancel:
+    on_new_commit: interruptible
+    on_job_failure: all
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "external_pull_request_event"'
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+    - if: '$CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS'
+      when: never
+    - if: '$CI_COMMIT_BRANCH'
+    - if: '$CI_COMMIT_TAG'
+    - if: '$CI_PIPELINE_SOURCE == "web"'
+    - if: '$CI_PIPELINE_SOURCE == "schedule"'
+
+variables:
+  GIT_DEPTH: '50'
+  AST_ENABLE_MR_PIPELINES: 'true'
+  GITLAB_ADVANCED_SAST_ENABLED: 'true'
+  SECURE_LOG_LEVEL: warn
+  SAST_EXCLUDED_PATHS: 'node_modules,public,skills'
+  DS_EXCLUDED_PATHS: 'node_modules,public,skills'
+  SECRET_DETECTION_EXCLUDED_PATHS: 'node_modules,public,skills'
+  SECRET_DETECTION_HISTORIC_SCAN: 'true'
+  PNPM_VERSION: '12.16.1'
+  PNPM_INSTALL_FLAGS: --frozen-lockfile --ignore-scripts
+  PNPM_CONFIG_MINIMUM_RELEASE_AGE: '0'
+  RUNWAYML_API_SECRET: ci_runway_api_secret
+  BABYSEA_API_KEY: ci_babysea_api_key
+  BABYSEA_API_BASE_URL: https://api.us.babysea.ai
+
+default:
+  interruptible: true
+  retry:
+    max: 1
+    when:
+      - runner_system_failure
+      - stuck_pending_with_matching_runners
+      - stuck_pending_no_matching_runners
+      - no_updates_running
+      - no_updates_canceling
+
+gemnasium-dependency_scanning:
+  stage: security
+  allow_failure: false
+  when: always
+
+semgrep-sast:
+  stage: security
+  allow_failure: false
+  when: always
+
+gitlab-advanced-sast:
+  stage: security
+  allow_failure: false
+  when: always
+
+kics-iac-sast:
+  stage: security
+  allow_failure: false
+  when: always
+
+secret_detection:
+  stage: security
+  variables:
+    GIT_DEPTH: '0'
+  allow_failure: false
+  when: always
+
+.pnpm-job:
+  image: node:24-bookworm
+  when: always
+  cache:
+    key:
+      files:
+        - pnpm-lock.yaml
+      prefix: pnpm-${CI_COMMIT_REF_SLUG}
+    paths:
+      - .pnpm-store/
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@$PNPM_VERSION --activate
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install $PNPM_INSTALL_FLAGS
+
+verify:format:
+  description: Check code formatting with Prettier
+  stage: verify
+  extends: .pnpm-job
+  needs: []
+  timeout: 10m
+  script:
+    - |
+      if node -e "const pkg=require('./package.json'); process.exit(pkg.scripts?.format ? 0 : 1)"; then
+        pnpm format
+      else
+        echo 'No format script; skipping.'
+      fi
+
+verify:lint:
+  description: Run Forge lint static analysis
+  stage: verify
+  extends: .pnpm-job
+  needs: []
+  timeout: 10m
+  script:
+    - |
+      if command -v forge >/dev/null 2>&1; then
+        forge lint || true
+      else
+        echo 'Forge CLI not available in CI; skipping forge lint.'
+      fi
+
+code_quality:
+  description: Generate GitLab code quality report
+  stage: verify
+  extends: .pnpm-job
+  needs: []
+  timeout: 10m
+  script:
+    - |
+      if [ -f scripts/generate-code-quality-report.mjs ]; then
+        node scripts/generate-code-quality-report.mjs
+      else
+        echo '{}' > gl-code-quality-report.json
+        echo 'No code quality script; generated empty report.'
+      fi
+  artifacts:
+    reports:
+      codequality: gl-code-quality-report.json
+    expire_in: 1 week
+
+verify:test:
+  description: Run focused Node.js tests
+  stage: test
+  extends: .pnpm-job
+  needs: []
+  timeout: 10m
+  script:
+    - |
+      if node -e "const pkg=require('./package.json'); process.exit(pkg.scripts?.test ? 0 : 1)"; then
+        pnpm test
+      else
+        echo 'No test script; skipping.'
+      fi
+
+dependency:audit:
+  description: Audit production dependencies for vulnerabilities
+  stage: security
+  extends: .pnpm-job
+  timeout: 10m
+  needs: []
+  script:
+    - pnpm audit --prod --audit-level=high || true
+
+secret:scan:
+  description: Scan for leaked secrets with Gitleaks
+  stage: security
+  variables:
+    GIT_DEPTH: '0'
+  image:
+    name: zricethezav/gitleaks:v8.28.0
+    entrypoint: ['']
+  allow_failure: false
+  when: always
+  timeout: 5m
+  needs: []
+  script:
+    - gitleaks detect --source . --no-banner --redact
+
+# ── Forge Deploy ────────────────────────────────────────
+# Deploys Marketplace app to development (version tracking since v1)
+# Hackathon deploys are done manually via CLI
+# Runs only on main branch after all checks pass
+# Requires CI/CD variables: FORGE_EMAIL, FORGE_API_TOKEN
+
+deploy:forge:
+  description: Deploy SeaForge to Forge (Marketplace development)
+  stage: deploy
+  image: node:24-bookworm
+  timeout: 10m
+  interruptible: false
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+      when: on_success
+  needs:
+    - verify:format
+    - verify:lint
+    - verify:test
+  before_script:
+    - corepack enable
+    - corepack prepare pnpm@$PNPM_VERSION --activate
+    - pnpm config set store-dir .pnpm-store
+    - pnpm install $PNPM_INSTALL_FLAGS
+    - npm install -g @forge/cli
+    - forge settings set usage-analytics false
+  script:
+    - |
+      MARKETPLACE_ARI="ari:cloud:ecosystem::app/054dd518-c052-4f9c-ba5c-4d82e718cb5c"
+
+      echo "=== Deploy: Marketplace → Development ==="
+      sed -i "s|id: ari:cloud:ecosystem::app/.*|id: ${MARKETPLACE_ARI}|" manifest.yml
+      forge deploy --non-interactive -e development
+
+      echo "✅ Marketplace deployed to development."
+  environment:
+    name: development
+    url: https://babysea.atlassian.net

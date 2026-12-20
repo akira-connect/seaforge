@@ -1,0 +1,26 @@
+packages:
+  - .
+
+catalog:
+  '@forge/api': 8.6.0
+  '@forge/bridge': 7.5.0
+  '@forge/kvs': 2.1.4
+  '@forge/react': 12.6.1
+  '@forge/resolver': 2.0.2
+  '@forge/teamwork-graph': 5.4.2
+  '@babel/preset-react': 8.1.5
+  '@types/react': 18.3.32
+  prettier: 3.10.2
+  react: 18.3.1
+
+allowBuilds:
+  iframe-resizer: true
+
+minimumReleaseAgeExclude:
+  - '@forge/api@8.6.0'
+  - '@forge/bridge@7.5.0'
+  - '@forge/egress@3.0.2'
+  - '@forge/kvs@2.1.4'
+  - '@forge/manifest@13.10.0'
+  - '@forge/react@12.6.1'
+  - '@forge/teamwork-graph@5.4.2'

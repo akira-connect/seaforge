@@ -1,0 +1,36 @@
+# GitLab SAST ruleset customization
+# https://docs.gitlab.com/ee/user/application_security/sast/customize_rulesets/
+
+# SeaForge uses @forge/api fetch for all external HTTP calls.
+# The egress sandbox in manifest.yml restricts destinations to:
+#
+# Runway API & CDN:
+#   - *.runwayml.com, *.runwayml.cloud
+#   - api.runwayml.com, api.dev.runwayml.com
+#   - runway-datasets.s3.amazonaws.com, runway-datasets.s3.us-east-1.amazonaws.com
+#   - runway-uploads-prod.s3.amazonaws.com, runway-uploads-prod.s3.us-east-1.amazonaws.com
+#   - dnf8butk8bbsy.cloudfront.net, d1y6zccyuj4x6c.cloudfront.net
+#   - d1zxmob2olb5kh.cloudfront.net, dnznrvs05pmza.cloudfront.net
+#   - d2jqrm6oza8nb6.cloudfront.net
+#
+# BabySea API & CDN:
+#   - *.babysea.ai, *.babysea.delivery
+#   - us.babysea.ai, api.us.babysea.ai, app.us.babysea.ai
+#   - us.babysea.delivery, api.us.babysea.delivery
+#   - cdn.babysea.live
+#
+# Forge backend functions do not accept user-controlled URLs.
+
+[gitlab-advanced-sast]
+  [[gitlab-advanced-sast.ruleset]]
+    disable = true
+    [gitlab-advanced-sast.ruleset.identifier]
+      type = "gitlab-advanced-sast_id"
+      value = "javascript-node-ssrf-generic-taint"
+
+[semgrep]
+  [[semgrep.ruleset]]
+    disable = true
+    [semgrep.ruleset.identifier]
+      type = "semgrep_id"
+      value = "javascript-node-ssrf-generic-taint"
