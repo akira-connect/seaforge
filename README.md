@@ -38,7 +38,8 @@ Turn your work context into production visuals. Rovo reads your Jira issues and 
 
 <br/>
 
-<img src="public/jira-3.png" alt="Attaching Jira issue context to SeaForge" />
+<img src="public/jira-3-a.png" alt="Attaching Jira issue context to SeaForge" />
+<img src="public/jira-3-b.png" alt="Attaching Jira issue context to SeaForge" />
 
 **Attach Work Context** → Attach your Jira issue to the Rovo conversation. SeaForge reads the issue summary, description, and labels to build the prompt.
 
@@ -50,9 +51,34 @@ Turn your work context into production visuals. Rovo reads your Jira issues and 
 
 <br/>
 
-<img src="public/jira-5.png" alt="Generated image displayed in Rovo Chat" />
+<img src="public/jira-5-a.png" alt="Generated image displayed in Rovo Chat" />
+<img src="public/jira-5-b.png" alt="Generated image displayed in Rovo Chat" />
 
 **Image Delivered** → Your AI-generated image appears inline in Rovo Chat. Save it and attach to your Jira issue or insert into a Confluence page.
+
+<br/>
+
+<img src="public/confluence-1.png" alt="SeaForge agent in Rovo Chat from Confluence" />
+
+**Choose SeaForge Agent** → Open Rovo Chat from Confluence and select SeaForge from the agent list.
+
+<br/>
+
+<img src="public/confluence-2.png" alt="Uploading a file for context in Rovo Chat" />
+
+**Upload File for Context** → Attach a Confluence page or upload a reference file to the Rovo conversation. SeaForge reads the content to build the prompt.
+
+<br/>
+
+<img src="public/confluence-3.png" alt="Generated image displayed in Rovo Chat from Confluence" />
+
+**Image Delivered** → Your AI-generated image appears inline in Rovo Chat. Save it and insert into any Confluence page.
+
+<br/>
+
+<img src="public/confluence-4.png" alt="SeaForge Dashboard in Confluence" />
+
+**Confluence Dashboard** → Access SeaForge from Apps → SeaForge Dashboard. The same quota counter and API key management, shared site-wide with Jira.
 
 </div>
 
