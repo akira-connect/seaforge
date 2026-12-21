@@ -38,8 +38,7 @@ Turn your work context into production visuals. Rovo reads your Jira issues and 
 
 <br/>
 
-<img src="public/jira-3-a.png" alt="Attaching Jira issue context to SeaForge" />
-<img src="public/jira-3-b.png" alt="Attaching Jira issue context to SeaForge" />
+<img src="public/jira-3.png" alt="Attaching Jira issue context to SeaForge" />
 
 **Attach Work Context** → Attach your Jira issue to the Rovo conversation. SeaForge reads the issue summary, description, and labels to build the prompt.
 
@@ -232,9 +231,9 @@ Rovo MCP Server -----+         |
 | MCP      | Forge MCP Server (10 tools for external AI agents)                             |
 | Image    | Runway API (6 models) + BabySea API (2 models)                                 |
 | Quota    | Forge App Properties (site-scoped, shared across Jira + Confluence)            |
-| Storage  | Forge KVS (`@forge/kvs`) for API keys and dedup locks                          |
+| Storage  | Forge KVS (`@forge/kvs`) for API keys, dedup locks, and graph connection IDs   |
 | Graph    | Teamwork Graph (`@forge/teamwork-graph`) for generation provenance (v2 schema) |
-| State    | Forge App Properties (site-scoped) for quota + graph connection IDs            |
+| State    | Forge App Properties (site-scoped) for quota                                   |
 | Auth     | `api.asUser().requestJira(/rest/api/3/myself)` for user verification           |
 | CI/CD    | GitLab CI (SAST, Forge deploy) + Forge CLI                                     |
 

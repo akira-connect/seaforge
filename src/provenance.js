@@ -1,26 +1,13 @@
 // @ts-nocheck
-import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { graph } from '@forge/teamwork-graph';
 
-// Store connection IDs in Forge App Properties (site-scoped) instead of KVS
-// (product-scoped). The connector runs in Jira context, but generations can
-// come from Rovo/Confluence. App Properties are shared across all products.
-const CONNECTIONS_PROP_KEY = 'sf-twg-connections';
+const CONNECTIONS_KEY = 'twg:connections';
 
 /** @returns {Promise<string[]>} */
 async function getConnectionIds() {
-  try {
-    const res = await api
-      .asApp()
-      .requestJira(route`/rest/forge/1/app/properties/${CONNECTIONS_PROP_KEY}`);
-    if (!res.ok) return [];
-    const data = await res.json();
-    const ids = data?.value?.ids;
-    return Array.isArray(ids) ? ids : [];
-  } catch {
-    return [];
-  }
+  const connections = await kvs.get(CONNECTIONS_KEY);
+  return Array.isArray(connections) ? connections : [];
 }
 
 /** @param {string | undefined} connectionId */
@@ -29,17 +16,7 @@ async function registerConnection(connectionId) {
 
   const connections = await getConnectionIds();
   if (!connections.includes(connectionId)) {
-    const updated = [...connections, connectionId];
-    await api
-      .asApp()
-      .requestJira(
-        route`/rest/forge/1/app/properties/${CONNECTIONS_PROP_KEY}`,
-        {
-          method: 'PUT',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ids: updated }),
-        },
-      );
+    await kvs.set(CONNECTIONS_KEY, [...connections, connectionId]);
   }
 }
 
@@ -48,14 +25,10 @@ async function unregisterConnection(connectionId) {
   if (!connectionId) return;
 
   const connections = await getConnectionIds();
-  const updated = connections.filter((id) => id !== connectionId);
-  await api
-    .asApp()
-    .requestJira(route`/rest/forge/1/app/properties/${CONNECTIONS_PROP_KEY}`, {
-      method: 'PUT',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ ids: updated }),
-    });
+  await kvs.set(
+    CONNECTIONS_KEY,
+    connections.filter((id) => id !== connectionId),
+  );
 }
 
 /**
@@ -169,6 +142,15 @@ async function ingestGeneration({
         '[SeaForge Provenance] Ingestion failed:',
         JSON.stringify(response),
       );
+      // Auto-cleanup stale connection IDs that no longer exist
+      const errMsg =
+        response.error || response.originalError?.responseBody?.message || '';
+      if (errMsg.includes('Connection not found')) {
+        await unregisterConnection(connectionId);
+        console.log(
+          `[SeaForge Provenance] Removed stale connection: ${connectionId}`,
+        );
+      }
       continue;
     }
 

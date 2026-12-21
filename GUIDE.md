@@ -353,7 +353,7 @@ Every generation is recorded in the **Teamwork Graph** with full provenance:
 2. Find **SeaForge** and click **Connect**
 3. Enter your BabySea API key when prompted
 4. The connector syncs existing BabySea generations into the graph
-5. New generations are ingested automatically in real time from both the Jira and Confluence agents (connection state is shared site-wide)
+5. New generations are ingested automatically in real time when using the Jira agent (the connector and provenance share the same Jira-scoped storage)
 
 ---
 

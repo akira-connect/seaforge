@@ -61,13 +61,12 @@ All notable changes will be documented here. The format follows [Keep a Changelo
   `type.category` and `content`). Updated both files to the new format.
   Objects now use `category: 'IMAGE'` and embed generation metadata
   (model, provider, source) in `content.text` for Rovo Search indexing.
-- Teamwork Graph provenance invisible from Confluence agent (Critical):
-  Connection IDs were stored in KVS (`twg:connections`), which is
-  product-scoped. The connector runs in Jira context, but Rovo generations
-  from the Confluence agent couldn't see the connection IDs. Migrated
-  connection ID storage to Forge App Properties (`sf-twg-connections`),
-  which is site-scoped and shared across all products - same pattern as
-  quota storage.
+- Stale Teamwork Graph connection IDs cause ingestion warnings (Medium):
+  After multiple connector disconnect/reconnect cycles, old connection IDs
+  remained in KVS causing `"Connection not found"` warnings during
+  provenance ingestion. Added auto-cleanup: when `graph.setObjects()` fails
+  with `"Connection not found"`, the stale connection ID is automatically
+  removed from KVS.
 
 ## [8.9.0] - 2026-12-21
 
