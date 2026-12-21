@@ -460,9 +460,6 @@ modules:
                 - key: apiKey
                   label: BabySea API Key
                   type: string
-                - key: siteUrl
-                  label: BabySea Site URL
-                  type: string
           validateConnection:
             function: validate-connection-fn
         onConnectionChange:

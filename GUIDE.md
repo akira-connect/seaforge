@@ -23,14 +23,14 @@ Turn your work context into production visuals. This guide walks through every S
 
 ## Installation
 
-1. Log into your instance of **Atlassian application** as an admin.
-2. Select the Apps dropdown menu from top navigation bar, and choose **Explore new apps**.
-3. Once the screen loads, you can type **SeaForge: AI Image Generation for Jira & Confluence** in the search bar to find the appropriate app.
-4. Select the app tile and the app details page of the specific app loads.
-5. You can select **Get app** to install the app.
-6. Once the app is installed, you will be notified via a success message. Following which, you can start using the app.
+1. Log in to your Atlassian instance as an admin.
+2. Open the **Apps** dropdown menu in the top navigation bar and choose **Explore new apps**.
+3. Search for **SeaForge: AI Image Generation for Jira & Confluence** in the search bar.
+4. Select the app tile to open the app details page.
+5. Select **Get app** to install the app.
+6. After installation, a success message appears, and you can start using the app.
 
-> **Note:** These steps are only for admins. If you are not an admin, then you have to select **'Get it now'**, and then request for the app by selecting **'Submit request'**.
+> **Note:** These steps are for admins only. If you are not an admin, select **Get it now**, then request the app by selecting **Submit request**.
 
 ---
 
@@ -47,15 +47,15 @@ SeaForge adds two panels to every Jira issue: the **Issue Panel** (below the des
 
 ### How to use it
 
-1. **Open any Jira issue** - the SeaForge panel appears automatically
-2. **Check your quota** - the badge shows `remaining/20` for free tier, or `∞` with your own key
-3. **Save an API key** (optional) - paste your key in the field and click **Save**
+1. **Open any Jira issue** - the SeaForge panel appears automatically.
+2. **Check your quota** - the badge shows `remaining/20` for the free tier or `∞` with your own key.
+3. **Save an API key** (optional) - paste your key into the field and click **Save**.
    - Keys starting with `key_` are detected as **Runway**
    - Keys starting with `bye_` are detected as **BabySea**
    - The key is validated against the provider before saving
    - Only one provider key is active at a time (saving a new one removes the old)
-4. **Delete your key** - click **Delete** to remove it and go back to the free tier
-5. The quota counter updates automatically every 15 seconds, so after generating via Rovo, you'll see it decrement
+4. **Delete your key** - click **Delete** to remove it and return to the free tier.
+5. The quota counter updates automatically every 15 seconds. After generating via Rovo, you will see it decrease.
 
 ### What the panel does NOT do
 
@@ -65,7 +65,7 @@ The panel does not generate images directly. It is for quota management and API 
 
 ## 2. Generate Images with Rovo Agent (Jira)
 
-The Rovo Agent is where the magic happens. It reads your Jira issue context, picks the best model and ratio, builds a prompt, and generates the image - all through natural conversation.
+The Rovo Agent brings the workflow together. It reads your Jira issue context, selects the model and aspect ratio, builds a prompt, and generates the image through a natural conversation.
 
 ### Step 1: Open Rovo Chat
 
@@ -130,24 +130,24 @@ Reply **confirm** to generate, or tell me what to change.
 
 ### Step 6: Get your image
 
-After confirmation, SeaForge generates the image (typically 10-20 seconds) and displays it inline in the chat.
+After confirmation, SeaForge generates the image, typically within 10-20 seconds, and displays it inline in the chat.
 
 ### Step 7: Next steps
 
 After generation, you can:
 
-- **Save the image** - right-click and save, or use your browser's download
-- **Attach to the issue** - use the SeaForge Jira panel or the standard Jira attachment
+- **Save the image** - right-click and save it, or use your browser's download option.
+- **Attach it to the issue** - use the SeaForge Jira panel or Jira's standard attachment flow.
 - **Generate another variant** - ask SeaForge for a different style, ratio, or model
 - **Use a different model** - _"Try this with GPT Image 2.6 Sunburst"_
 
 ### Tips for Jira generation
 
-- Add labels like `banner`, `hero`, `social`, or `story` to your issue - SeaForge uses them to pick the right aspect ratio
-- The more detail in your issue description, the better the prompt
-- SeaForge reads comments too, so add visual direction in a comment if you want
-- Each generation costs 1 credit (20 free total). Add your own API key for unlimited
-- You can upload a reference image (e.g. your app icon) and say _"use this for theme because this is my app icon"_ - SeaForge will analyze it and incorporate the visual style into the prompt
+- Add labels such as `banner`, `hero`, `social`, or `story` to your issue. SeaForge uses them to select the appropriate aspect ratio.
+- The more detail you include in the issue description, the better the prompt may be.
+- SeaForge also reads comments, so you can add visual direction in a comment.
+- Each generation costs 1 credit, with 20 generations included for free. Add your own API key for unlimited generations.
+- You can upload a reference image, such as your app icon, and say _"use this for theme because this is my app icon"_. SeaForge will analyze it and incorporate the visual style into the prompt.
 
 ### Example conversation
 
@@ -243,7 +243,7 @@ The same 3-step flow as Jira:
 
 ### Confluence-specific tips
 
-- Confluence pages with more structured content (headings, bullet points, tables) produce better prompts
+- Confluence pages with structured content, such as headings, bullet points, and tables, produce better prompts.
 - SeaForge reads up to 4000 characters of page content
 - If the page has brand colors mentioned (e.g. "our brand color is #1868DB"), SeaForge incorporates them into the prompt
 - After generating, save the image and use the SeaForge Dashboard to insert it into a page (see [Section 7](#7-insert-images-into-confluence-pages))
@@ -287,13 +287,13 @@ You can switch providers at any time:
 2. Delete the current key
 3. Paste a key from the other provider
 4. Save
-5. In Rovo Chat, your next generation will automatically use the new provider
+5. In Rovo Chat, your next generation will automatically use the new provider.
 
 The agent re-checks the provider before every generation, so it always uses the latest key.
 
 ### One provider at a time
 
-Saving a Runway key removes any existing BabySea key, and vice versa. Only one provider is active per user at any time.
+Saving a Runway key removes any existing BabySea key, and vice versa. Only one provider can be active per user at a time.
 
 ---
 
@@ -309,7 +309,7 @@ After generating an image in Rovo Chat, you can attach it to a Jira issue.
 
 ### Method 2: Use the SeaForge panel (coming soon)
 
-The SeaForge Jira panel supports attaching generated images directly to the current issue from the UI. The agent guides you through this after generation.
+The SeaForge Jira panel will support attaching generated images directly to the current issue from the UI. The agent will guide you through this process after generation.
 
 ---
 
@@ -325,7 +325,7 @@ After generating an image, you can insert it into a Confluence page.
 
 ### Method 2: Use the SeaForge Dashboard
 
-The Confluence Dashboard supports inserting generated images directly into any page you have edit access to. The image is uploaded as an attachment with model and prompt attribution preserved in the page body.
+The Confluence Dashboard supports inserting generated images directly into any page you have permission to edit. The image is uploaded as an attachment, while the model and prompt attribution are preserved in the page body.
 
 ---
 
@@ -353,7 +353,7 @@ Every generation is recorded in the **Teamwork Graph** with full provenance:
 2. Find **SeaForge** and click **Connect**
 3. Enter your BabySea API key when prompted
 4. The connector syncs existing BabySea generations into the graph
-5. New generations are ingested in real-time automatically
+5. New generations are ingested automatically in real time
 
 ---
 

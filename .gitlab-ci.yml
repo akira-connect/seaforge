@@ -39,7 +39,6 @@ variables:
   PNPM_CONFIG_MINIMUM_RELEASE_AGE: '0'
   RUNWAYML_API_SECRET: ci_runway_api_secret
   BABYSEA_API_KEY: ci_babysea_api_key
-  BABYSEA_API_BASE_URL: https://api.us.babysea.ai
 
 default:
   interruptible: true

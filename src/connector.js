@@ -80,23 +80,35 @@ async function validateConnectionHandler(request) {
     return {
       success: false,
       message:
-        'BabySea API key is required. Get one at https://babysea.ai/dashboard',
+        'BabySea API key is required. Get one at https://us.babysea.ai/auth/sign-up',
     };
   }
 
-  // Test the API key by hitting the health endpoint
+  const trimmed = config.apiKey.trim();
+  if (!trimmed.startsWith('bye_')) {
+    return {
+      success: false,
+      message:
+        'Invalid key format. BabySea keys start with bye_. For Runway keys (key_), use the SeaForge panel in Jira or Confluence instead.',
+    };
+  }
+
+  // Test the API key by hitting an authenticated endpoint
   try {
-    const response = await fetch(`${BABYSEA_API_BASE}/health`, {
-      headers: {
-        Authorization: `Bearer ${config.apiKey}`,
-        'User-Agent': 'SeaForge-Connector/1.0',
+    const response = await fetch(
+      `${BABYSEA_API_BASE}/health/inference/models`,
+      {
+        headers: {
+          Authorization: `Bearer ${config.apiKey}`,
+          'User-Agent': 'SeaForge-Connector/1.0',
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       return {
         success: false,
-        message: `Invalid API key or BabySea service unavailable (HTTP ${response.status}).`,
+        message: `Invalid BabySea API key (HTTP ${response.status}). Get one at https://us.babysea.ai/auth/sign-up`,
       };
     }
 
@@ -114,7 +126,7 @@ async function validateConnectionHandler(request) {
  * Fetch recent generations from BabySea and ingest them into the Teamwork Graph.
  */
 /** @param {string} connectionId
- * @param {{ apiKey?: string, siteUrl?: string }} config
+ * @param {{ apiKey?: string }} config
  */
 async function syncGenerations(connectionId, config) {
   const apiKey = config.apiKey;
@@ -158,10 +170,7 @@ async function syncGenerations(connectionId, config) {
         ? `AI Generated: ${gen.generation_prompt.substring(0, 100)}`
         : `BabySea Generation ${gen.generation_id || gen.id}`,
       description: gen.generation_prompt || 'AI-generated visual content',
-      url:
-        gen.generation_output_file?.[0] ||
-        config.siteUrl ||
-        'https://babysea.ai',
+      url: gen.generation_output_file?.[0] || 'https://babysea.ai',
       lastUpdatedAt: gen.created_at || new Date().toISOString(),
       // Custom attributes for rich search results
       attributes: {

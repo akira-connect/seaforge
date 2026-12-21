@@ -111,13 +111,13 @@ Turn your work context into production visuals. Rovo reads your Jira issues and 
 
 User has 0/20 free generations. They add a BabySea API key (`bye_xxx`), generate a banner. Then they switch to a Runway API key (`key_xxx`), upload a reference icon, and generate a themed variant, all in one conversation:
 
-1. **Free tier exhausted** → "You've used all 20 free generations. Add your own API key."
-2. **BabySea key added** → SeaForge detects `bye_xxx`, switches to BabySea provider, recommends Runway Gen 4 Image model
-3. **User confirms** → Image generated via BabySea API, displayed inline with `![Generated Image](url)`
-4. **Runway key added mid-conversation** → User says "I use Runway API key now, check it first"
-5. **SeaForge re-checks quota** → Detects `key_xxx`, switches to Runway provider, recommends Nano Banana 3 (Google)
-6. **User uploads icon** → SeaForge analyzes the image, incorporates the mascot theme into the prompt
-7. **User confirms** → Image generated via Runway API with the themed prompt
+1. Free tier exhausted → "You've used all 20 free generations. Add your own API key."
+2. BabySea key added → SeaForge detects `bye_xxx`, switches to BabySea provider, recommends Runway Gen 4 Image model
+3. User confirms → Image generated via BabySea API, displayed inline with `![Generated Image](url)`
+4. Runway key added mid-conversation → User says "I use Runway API key now, check it first"
+5. SeaForge re-checks quota → Detects `key_xxx`, switches to Runway provider, recommends Nano Banana 3 (Google)
+6. User uploads icon → SeaForge analyzes the image, incorporates the mascot theme into the prompt
+7. User confirms → Image generated via Runway API with the themed prompt
 
 ### Context-driven generation
 
@@ -137,12 +137,12 @@ SeaForge uses a two-provider generation pipeline. The user never selects a provi
 
 ### Pipeline
 
-| Step                  | Service                | What it does                                                                                            |
-| :-------------------- | :--------------------- | :------------------------------------------------------------------------------------------------------ |
-| 1. Context reading    | Jira / Confluence REST | Reads issue summary, description, labels, or page content to extract visual signals                     |
-| 2. Prompt engineering | Rovo Agent (LLM)       | Builds a detailed prompt with mood, palette, composition, and visual keywords from context              |
-| 3. Image generation   | Runway or BabySea API  | Generates the image using the best available model (auto-routed based on provider)                      |
-| 4. Provenance         | Teamwork Graph         | Records generation metadata (model, prompt, creator, source issue/page) for Rovo Search discoverability |
+| Step                  | Service               | What it does                                                                                            |
+| :-------------------- | :-------------------- | :------------------------------------------------------------------------------------------------------ |
+| 1. Context reading    | Jira/Confluence REST  | Reads issue summary, description, labels, or page content to extract visual signals                     |
+| 2. Prompt engineering | Rovo Agent (LLM)      | Builds a detailed prompt with mood, palette, composition, and visual keywords from context              |
+| 3. Image generation   | Runway or BabySea API | Generates the image using the best available model (auto-routed based on provider)                      |
+| 4. Provenance         | Teamwork Graph        | Records generation metadata (model, prompt, creator, source issue/page) for Rovo Search discoverability |
 
 ### Generation modes
 
@@ -293,7 +293,6 @@ pnpm lint          # Forge lint
 ```env
 RUNWAYML_API_SECRET=
 BABYSEA_API_KEY=
-BABYSEA_API_BASE_URL=https://api.us.babysea.ai
 ```
 
 `RUNWAYML_API_SECRET` and `BABYSEA_API_KEY` belong in encrypted Forge variables, not in repository files.
@@ -346,19 +345,19 @@ forge install --non-interactive --upgrade --site your-site.atlassian.net --produ
 
 SeaForge keeps its runtime safeguards in code:
 
-- **User authorization**: Every action handler AND UI resolver that calls `asApp()` (quota, app properties) first verifies the user via `api.asUser().requestJira(/rest/api/3/myself)` with accountId mismatch detection. This satisfies Atlassian EcoScanner authorization requirements.
-- **UI panel parity**: The Jira/Confluence panel `runwayGenerate` resolver enforces the same authorization, quota, and dedup protections as the Rovo action handlers.
-- **User-scoped Jira reads**: All Jira REST calls in the UI resolver use `api.asUser().requestJira(route\`...\`)` to respect user permissions (not app identity).
+- User authorization: Every action handler AND UI resolver that calls `asApp()` (quota, app properties) first verifies the user via `api.asUser().requestJira(/rest/api/3/myself)` with accountId mismatch detection. This satisfies Atlassian EcoScanner authorization requirements.
+- UI panel parity: The Jira/Confluence panel `runwayGenerate` resolver enforces the same authorization, quota, and dedup protections as the Rovo action handlers.
+- User-scoped Jira reads: All Jira REST calls in the UI resolver use `api.asUser().requestJira(route\`...\`)` to respect user permissions (not app identity).
 - Runway and BabySea service keys stored as encrypted Forge environment variables
 - Personal API keys stored in Forge secret storage (`kvs.setSecret`), scoped by Atlassian account ID
-- API keys validated against provider health endpoint before storage
+- API keys validated with 3-layer check before storage: empty rejection, prefix format (`bye_` for BabySea, `key_` for Runway), and live API validation against provider endpoint (`/health/inference/models` for BabySea, `/organization` for Runway)
 - Jira attachments use context-authoritative issue keys (not payload-supplied)
 - Confluence uploads use `api.asUser().requestConfluence()` with `write:confluence-file` scope
 - Free-tier quota uses Forge App Properties (`/rest/forge/1/app/properties`), site-scoped, shared across Jira and Confluence. PUT 201 vs 200 distinguishes create from update.
 - Dedup lock prevents Rovo dual-dispatch from burning duplicate credits. Per-accountId lock with `FAIL_IF_EXISTS`, TTL-based stale recovery, and result replay ensures only one generation runs per request regardless of dispatch timing (measured 21+ second gaps in production).
 - External fetch restricted to whitelisted Runway and BabySea domains:
-  - **Runway**: `*.runwayml.com`, `*.runwayml.cloud`, `api.runwayml.com`, `api.dev.runwayml.com`, S3 buckets (`runway-datasets`, `runway-uploads-prod`), CloudFront distributions
-  - **BabySea**: `*.babysea.ai`, `*.babysea.delivery`, `us.babysea.ai`, `api.us.babysea.ai`, `app.us.babysea.ai`, `us.babysea.delivery`, `api.us.babysea.delivery`, `cdn.babysea.live`
+  - Runway: `*.runwayml.com`, `*.runwayml.cloud`, `api.runwayml.com`, `api.dev.runwayml.com`, S3 buckets (`runway-datasets`, `runway-uploads-prod`), CloudFront distributions
+  - BabySea: `*.babysea.ai`, `*.babysea.delivery`, `us.babysea.ai`, `api.us.babysea.ai`, `app.us.babysea.ai`, `us.babysea.delivery`, `api.us.babysea.delivery`, `cdn.babysea.live`
 
 ## K. Community
 

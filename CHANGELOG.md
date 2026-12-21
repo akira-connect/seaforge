@@ -11,6 +11,37 @@ All notable changes will be documented here. The format follows [Keep a Changelo
 
 ---
 
+## [8.9.0] - 2026-12-21
+
+### Added
+
+- Getting Started Guide (`docs/GUIDE.md`): 10-section guide covering every
+  SeaForge feature, Jira panel, Rovo agent (Jira + Confluence), BYOK, attach/
+  insert, Teamwork Graph, MCP, troubleshooting. Includes installation steps,
+  conversation starters, example conversation, Marketplace links, and contact info.
+- Demo setup (`_docs-workflow/hackathon/codegeist/demo-setup.md`): Pre-built
+  Jira issues and Confluence pages for Codegeist demo recording.
+
+### Changed
+
+- Connector validation hardened: `validateConnectionHandler` now enforces
+  3-layer validation: empty check, `bye_` prefix enforcement, and live API
+  validation against `/health/inference/models` (was `/health` which is public
+  and accepts any key).
+- `BABYSEA_API_BASE_URL` removed: Hardcoded to `https://api.us.babysea.ai/v1`
+  in `babysea-client.js`. Removed env var from `.gitlab-ci.yml` and README.
+  Matches Runway's single-region pattern.
+- Connector `siteUrl` field removed: Removed from `manifest.yml` form config
+  and `connector.js` code. The field was only used as a fallback URL for graph
+  objects and added unnecessary complexity to the setup form.
+- LinkedIn post: Added second post announcing Atlassian Marketplace availability.
+
+### Fixed
+
+- Connector accepted any API key: `validateConnectionHandler` hit `/health`
+  endpoint which returns 200 for any key (public health check). Now uses
+  `/health/inference/models` which requires a valid BabySea key (401 for invalid).
+
 ## [8.8.0] - 2026-12-20
 
 ### Changed

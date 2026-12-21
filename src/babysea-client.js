@@ -18,9 +18,7 @@ import { kvs } from '@forge/kvs';
 
 import { randomSeed } from './seaforge-utils.js';
 
-const BABYSEA_API_BASE = process.env.BABYSEA_API_BASE_URL
-  ? `${process.env.BABYSEA_API_BASE_URL}/v1`
-  : 'https://api.us.babysea.ai/v1';
+const BABYSEA_API_BASE = 'https://api.us.babysea.ai/v1';
 const POLL_INTERVAL_MS = 2000;
 const MAX_POLL_ATTEMPTS = 20; // 40s max polling (Forge function timeout is 55s)
 
