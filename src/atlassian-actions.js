@@ -173,18 +173,56 @@ export async function searchIssues(payload) {
  */
 /** @param {{ pageId?: string, spaceKey?: string, title?: string }} payload */
 export async function readPage(payload) {
+  console.log(
+    `[SeaForge readPage] Called with payload: ${JSON.stringify(payload)}`,
+  );
   const { pageId, spaceKey, title } = payload;
 
   try {
     if (pageId) {
-      const response = await api
-        .asUser()
-        .requestConfluence(
-          route`/wiki/rest/api/content/${pageId}?expand=body.storage`,
-        );
+      // Try asUser() first (preferred - respects user permissions).
+      // Fall back to asApp() if user hasn't completed OAuth consent yet.
+      // This is the Forge best practice: asUser() by default, asApp() only
+      // when asUser() is unavailable (e.g. Rovo actions before consent).
+      let response;
+      let usedFallback = false;
+      try {
+        response = await api
+          .asUser()
+          .requestConfluence(
+            route`/wiki/rest/api/content/${pageId}?expand=body.storage`,
+          );
+      } catch (authError) {
+        const authMsg =
+          authError instanceof Error ? authError.message : String(authError);
+        if (authMsg.includes('Authentication Required')) {
+          console.warn(
+            `[SeaForge readPage] asUser() consent not granted, falling back to asApp() v2 API`,
+          );
+          // Use Confluence v2 API for asApp() - the v1 content API returns
+          // 401 "scope does not match" with asApp(). The v2 pages API works
+          // with the app's granted scopes.
+          response = await api
+            .asApp()
+            .requestConfluence(
+              route`/wiki/api/v2/pages/${pageId}?body-format=storage`,
+            );
+          usedFallback = true;
+        } else {
+          throw authError;
+        }
+      }
+
+      console.log(
+        `[SeaForge readPage] Response status: ${response.status}, ok: ${response.ok}, fallback: ${usedFallback}`,
+      );
 
       if (!response.ok) {
         const status = response.status;
+        const body = await response.text().catch(() => '(no body)');
+        console.error(
+          `[SeaForge readPage] Error body: ${body.substring(0, 500)}`,
+        );
         if (status === 404) {
           return {
             success: false,
@@ -204,6 +242,9 @@ export async function readPage(payload) {
       }
 
       const page = await response.json();
+      console.log(
+        `[SeaForge readPage] Success: title="${page.title}", bodyLen=${(page.body?.storage?.value || '').length}`,
+      );
       return {
         success: true,
         message: `**${page.title}**\n\n${stripHtml(page.body?.storage?.value || '(No content)')}`,
@@ -244,6 +285,10 @@ export async function readPage(payload) {
     }
   } catch (error) {
     const message = error instanceof Error ? error.message : 'Unknown error';
+    console.error(
+      `[SeaForge readPage] Exception: ${message}`,
+      error instanceof Error ? error.stack : '',
+    );
     return { success: false, message: `Error reading page: ${message}` };
   }
 }

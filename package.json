@@ -1,6 +1,6 @@
 {
   "name": "seaforge",
-  "version": "8.23.0",
+  "version": "9.0.0",
   "description": "Turn your work context into production visuals. Rovo reads your Jira issues and Confluence pages, generates images through Runway and BabySea, and delivers them back with full provenance.",
   "private": true,
   "license": "Apache-2.0",

@@ -1,13 +1,26 @@
 // @ts-nocheck
+import api, { route } from '@forge/api';
 import { kvs } from '@forge/kvs';
 import { graph } from '@forge/teamwork-graph';
 
-const CONNECTIONS_KEY = 'twg:connections';
+// Store connection IDs in Forge App Properties (site-scoped) instead of KVS
+// (product-scoped). The connector runs in Jira context, but generations can
+// come from Rovo/Confluence. App Properties are shared across all products.
+const CONNECTIONS_PROP_KEY = 'sf-twg-connections';
 
 /** @returns {Promise<string[]>} */
 async function getConnectionIds() {
-  const connections = await kvs.get(CONNECTIONS_KEY);
-  return Array.isArray(connections) ? connections : [];
+  try {
+    const res = await api
+      .asApp()
+      .requestJira(route`/rest/forge/1/app/properties/${CONNECTIONS_PROP_KEY}`);
+    if (!res.ok) return [];
+    const data = await res.json();
+    const ids = data?.value?.ids;
+    return Array.isArray(ids) ? ids : [];
+  } catch {
+    return [];
+  }
 }
 
 /** @param {string | undefined} connectionId */
@@ -16,7 +29,17 @@ async function registerConnection(connectionId) {
 
   const connections = await getConnectionIds();
   if (!connections.includes(connectionId)) {
-    await kvs.set(CONNECTIONS_KEY, [...connections, connectionId]);
+    const updated = [...connections, connectionId];
+    await api
+      .asApp()
+      .requestJira(
+        route`/rest/forge/1/app/properties/${CONNECTIONS_PROP_KEY}`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids: updated }),
+        },
+      );
   }
 }
 
@@ -25,10 +48,14 @@ async function unregisterConnection(connectionId) {
   if (!connectionId) return;
 
   const connections = await getConnectionIds();
-  await kvs.set(
-    CONNECTIONS_KEY,
-    connections.filter((id) => id !== connectionId),
-  );
+  const updated = connections.filter((id) => id !== connectionId);
+  await api
+    .asApp()
+    .requestJira(route`/rest/forge/1/app/properties/${CONNECTIONS_PROP_KEY}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ ids: updated }),
+    });
 }
 
 /**
@@ -101,23 +128,36 @@ async function ingestGeneration({
       connectionId,
       objects: /** @type {any[]} */ ([
         /** @type {any} */ ({
-          externalId: `babysea-gen-${generationId}`,
-          objectType: 'atlassian:document',
-          title,
-          description: prompt || 'AI-generated visual content',
+          schemaVersion: '1.0',
+          id: `babysea-gen-${generationId}`,
+          updateSequenceNumber: Date.now(),
+          displayName: title,
           url: outputUrl || 'https://babysea.ai',
+          createdAt,
           lastUpdatedAt: createdAt,
-          attributes: {
-            generationId,
-            model: model || 'unknown',
-            status,
-            provider: provider || 'unknown',
-            creatorAccountId: creatorAccountId || 'unknown',
-            sourceIssue: sourceIssue || 'none',
-            sourcePage: sourcePage || 'none',
-            sourceType: sourceType || 'direct',
-            ratio: ratio || 'unknown',
-            outputFormat: outputFormat || 'unknown',
+          permissions: [
+            {
+              accessControls: [{ principals: [{ type: 'EVERYONE' }] }],
+            },
+          ],
+          'atlassian:document': {
+            type: {
+              category: 'IMAGE',
+              mimeType: 'image/png',
+            },
+            content: {
+              mimeType: 'text/plain',
+              text: [
+                prompt || 'AI-generated visual content',
+                `Model: ${model || 'unknown'}`,
+                `Provider: ${provider || 'unknown'}`,
+                `Source: ${sourceType || 'direct'}`,
+                sourceIssue ? `Issue: ${sourceIssue}` : '',
+                sourcePage ? `Page: ${sourcePage}` : '',
+              ]
+                .filter(Boolean)
+                .join('. '),
+            },
           },
         }),
       ]),

@@ -91,7 +91,7 @@ async function babyseaFetch(
     headers: {
       'Content-Type': 'application/json',
       Authorization: `Bearer ${key}`,
-      'User-Agent': 'SeaForge/8.23.0 (Atlassian Forge App)',
+      'User-Agent': 'SeaForge/9.0.0 (Atlassian Forge App)',
       'X-BabySea-SDK-Name': 'seaforge',
       'X-BabySea-SDK-Version': '2.1.0',
       'X-BabySea-SDK-Runtime': 'forge',
@@ -252,7 +252,7 @@ export async function validateApiKey(apiKey) {
         headers: {
           'Content-Type': 'application/json',
           Authorization: `Bearer ${apiKey}`,
-          'User-Agent': 'SeaForge/8.23.0 (Atlassian Forge App)',
+          'User-Agent': 'SeaForge/9.0.0 (Atlassian Forge App)',
         },
       },
     );

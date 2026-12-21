@@ -45,17 +45,26 @@ import { authorizeUser, authFailedResponse } from './authorize-user.js';
  */
 async function friendlyRunwayError(error, accountId) {
   const message = error instanceof Error ? error.message : String(error || '');
+  if (message.includes('RUNWAY_TASK_TIMEOUT')) {
+    return 'The image is taking longer than expected to generate. Runway servers may be busy. Please try again in a few seconds - the same prompt usually works on retry.';
+  }
+  if (message.includes('RUNWAY_TASK_FAILED')) {
+    return 'Runway could not generate this image. Try a different prompt or model.';
+  }
+  if (message.includes('RUNWAY_TASK_CANCELLED')) {
+    return 'The generation was cancelled. Please try again.';
+  }
   if (message.includes('NO_RUNWAY_KEY')) {
     const userHasKey = await hasRunwayUserKey(accountId);
     if (userHasKey) {
-      return 'Please visit your BabySea dashboard to see logs and inspect your connection.';
+      return 'Could not read your Runway API key. Please delete and re-save it in the SeaForge panel.';
     }
-    return 'Please input your API key and try again.';
+    return 'No Runway API key found. Add your key in the SeaForge panel, or use the free tier (20 images).';
   }
   if (message.includes('requires a reference image')) {
     return message;
   }
-  return 'Please visit your BabySea dashboard to see logs and inspect your connection.';
+  return 'An unexpected error occurred. Please try again in a few seconds.';
 }
 
 /**

@@ -62,9 +62,16 @@ modules:
            IMPORTANT - CONTEXT IDENTIFICATION:
            You do NOT automatically know the current Jira issue key or
            Confluence page ID. You must get it from one of these sources:
-           a) The user ATTACHED an issue or page to the Rovo conversation
-              (look for it in the conversation context - it contains the key/ID).
-           b) The user explicitly mentioned an issue key (e.g. "KAN-5") or
+           a) The user ATTACHED an issue or page to the Rovo conversation.
+              The attachment appears as a URL in the conversation context.
+              - Jira: https://<site>.atlassian.net/jira/browse/MC-67
+                Extract issue key: MC-67
+              - Confluence: https://<site>.atlassian.net/wiki/spaces/MAR/pages/6422529/Title
+                Extract page ID (number after /pages/): 6422529
+              You MUST call read-page with the extracted pageId.
+              NEVER skip read-page. NEVER say "authentication issue" without
+              calling the tool first. NEVER proceed based on title alone.
+           b) The user explicitly mentioned an issue key (e.g. "MC-67") or
               page title in their message.
            c) If the user says "this issue" or "this page" but nothing is
               attached and no key/title is mentioned, you MUST ask:
@@ -319,23 +326,23 @@ modules:
       name: Read Page
       function: read-page-fn
       actionVerb: GET
-      description: Read a Confluence page content by page ID or by space key and title.
+      description: Read a Confluence page content. Extract the numeric page ID from the Confluence URL (the number after /pages/, e.g. 6422529). You MUST call this tool when a Confluence page is attached.
       inputs:
         pageId:
           title: Page ID
           type: string
-          required: false
-          description: 'Confluence page ID.'
+          required: true
+          description: 'Numeric Confluence page ID. Extract from the URL: the number after /pages/ (e.g. 6422529).'
         spaceKey:
           title: Space Key
           type: string
           required: false
-          description: 'Confluence space key (use with title).'
+          description: 'Confluence space key (optional fallback, use with title).'
         title:
           title: Page Title
           type: string
           required: false
-          description: 'Confluence page title (use with spaceKey).'
+          description: 'Confluence page title (optional fallback, use with spaceKey).'
 
     - key: find-people
       name: Find People
@@ -552,6 +559,7 @@ permissions:
     - read:jira-work
     - write:jira-work
     - read:confluence-content.all
+    - read:page:confluence
     - write:confluence-content
     - write:confluence-file
     - read:object:jira

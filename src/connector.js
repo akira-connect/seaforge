@@ -160,28 +160,37 @@ async function syncGenerations(connectionId, config) {
       return { success: true };
     }
 
-    // Map generations to Teamwork Graph objects
+    // Map generations to Teamwork Graph objects (v2 schema)
     const objects = generations.map((/** @type {any} */ gen) => ({
-      // Each object needs a unique externalId
-      externalId: `babysea-gen-${gen.generation_id || gen.id}`,
-      // Use atlassian:document type for generated assets
-      objectType: 'atlassian:document',
-      title: gen.generation_prompt
+      schemaVersion: '1.0',
+      id: `babysea-gen-${gen.generation_id || gen.id}`,
+      updateSequenceNumber: Date.now(),
+      displayName: gen.generation_prompt
         ? `AI Generated: ${gen.generation_prompt.substring(0, 100)}`
         : `BabySea Generation ${gen.generation_id || gen.id}`,
-      description: gen.generation_prompt || 'AI-generated visual content',
       url: gen.generation_output_file?.[0] || 'https://babysea.ai',
+      createdAt: gen.created_at || new Date().toISOString(),
       lastUpdatedAt: gen.created_at || new Date().toISOString(),
-      // Custom attributes for rich search results
-      attributes: {
-        generationId: gen.generation_id || gen.id,
-        model: gen.generation_model || 'unknown',
-        status: gen.generation_status || 'completed',
-        provider: gen.generation_provider || 'unknown',
-        sourceIssue: 'none',
-        sourcePage: 'none',
-        sourceType: 'synced',
-        creatorAccountId: 'unknown',
+      permissions: [
+        {
+          accessControls: [{ principals: [{ type: 'EVERYONE' }] }],
+        },
+      ],
+      'atlassian:document': {
+        type: {
+          category: 'IMAGE',
+          mimeType: 'image/png',
+        },
+        content: {
+          mimeType: 'text/plain',
+          text: [
+            gen.generation_prompt || 'AI-generated visual content',
+            `Model: ${gen.generation_model || 'unknown'}`,
+            `Provider: ${gen.generation_provider || 'unknown'}`,
+          ]
+            .filter(Boolean)
+            .join('. '),
+        },
       },
     }));
 

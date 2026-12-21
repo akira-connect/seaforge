@@ -353,7 +353,7 @@ Every generation is recorded in the **Teamwork Graph** with full provenance:
 2. Find **SeaForge** and click **Connect**
 3. Enter your BabySea API key when prompted
 4. The connector syncs existing BabySea generations into the graph
-5. New generations are ingested automatically in real time
+5. New generations are ingested automatically in real time from both the Jira and Confluence agents (connection state is shared site-wide)
 
 ---
 
@@ -405,6 +405,17 @@ You need to attach the issue or page to the Rovo conversation. Click the **+** b
 ### The agent generated an image but I don't see it
 
 If the message shows `![Generated Image](url)` as text instead of an image, the Rovo chat renderer may need a moment. Scroll up and back down. If the URL is there, the image was generated successfully - right-click the link to open or save it.
+
+### The agent says "authentication issue" reading Confluence pages
+
+This happens when the app needs a scope upgrade after a new version. As a site admin:
+
+1. Go to `https://admin.atlassian.com/s/{CLOUD_ID}/user-connected-apps/tab/installed`
+2. Find **SeaForge** in the list
+3. Click **Update** to approve the new scopes
+4. Try again in Rovo Chat
+
+Your Cloud ID is in the URL when you visit the admin console (e.g. `124711fe-8f78-438d-b7de-54b0a999d2f4`).
 
 ### My API key was rejected
 

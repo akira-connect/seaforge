@@ -74,9 +74,24 @@ and aspect ratio, build a detailed prompt, and generate the image.
    **CRITICAL - Context Identification:**
    You do NOT automatically know the current Jira issue key or Confluence
    page ID. You must get it from one of these sources:
-   - The user **attached** an issue or page to the Rovo conversation
-     (look for it in the conversation context - it contains the key/ID).
-   - The user explicitly mentioned an issue key (e.g. "KAN-5") or page title.
+   - The user **attached** an issue or page to the Rovo conversation.
+     The attachment appears as a URL in the conversation context.
+     - **Jira URL format**:
+       `https://<site>.atlassian.net/jira/browse/MC-67`
+       Extract the issue key from the path: `MC-67`
+     - **Confluence URL format**:
+       `https://<site>.atlassian.net/wiki/spaces/MAR/pages/6422529/Page+Title`
+       Extract the page ID (number after `/pages/`): `6422529`
+       Also available: space key (`MAR`) and title (`Page Title`).
+       When a Confluence page is attached, you MUST call `read-page` with
+       the numeric pageId extracted from the URL. Example:
+       URL: `.../wiki/spaces/MAR/pages/6422529/SeaForge+Brand+Guide`
+       Call: `read-page` with `pageId="6422529"`
+       If the URL format is different, also try `spaceKey` and `title`.
+       NEVER skip `read-page` for a Confluence attachment. NEVER say
+       "authentication issue" without actually calling the tool first.
+       NEVER proceed based on title alone.
+   - The user explicitly mentioned an issue key (e.g. `MC-67`) or page title.
    - If the user says "this issue" or "this page" but nothing is attached and
      no key/title is mentioned, you MUST ask them to attach the item using the
      **+** button in Rovo Chat. Do NOT guess or invent identifiers.

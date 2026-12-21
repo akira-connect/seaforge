@@ -49,11 +49,20 @@ async function friendlyError(error, accountId) {
   if (message === 'QUOTA_EXCEEDED') {
     return "You've used all 20 free generations. Add your own BabySea API key to continue.";
   }
-  const userHasKey = await hasUserKey(accountId);
-  if (userHasKey) {
-    return 'Please visit your BabySea dashboard to see logs and inspect your connection.';
+  if (message.includes('BABYSEA_TIMEOUT')) {
+    return 'The image is taking longer than expected to generate. Please try again in a few seconds - the same prompt usually works on retry.';
   }
-  return 'Please input your API key and try again.';
+  if (message.includes('BABYSEA_GENERATION_FAILED')) {
+    return 'BabySea could not generate this image. Try a different prompt or model.';
+  }
+  if (message.includes('NO_API_KEY')) {
+    const userHasKey = await hasUserKey(accountId);
+    if (userHasKey) {
+      return 'Could not read your BabySea API key. Please delete and re-save it in the SeaForge panel.';
+    }
+    return 'No BabySea API key found. Add your key in the SeaForge panel, or use the free tier (20 images via Runway).';
+  }
+  return 'An unexpected error occurred. Please try again in a few seconds.';
 }
 
 /**

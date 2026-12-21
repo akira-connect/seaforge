@@ -11,6 +11,64 @@ All notable changes will be documented here. The format follows [Keep a Changelo
 
 ---
 
+## [9.0.0] - 2026-12-21
+
+### Added
+
+- `read:page:confluence` scope: Required for `asApp()` fallback to read
+  Confluence pages via the v2 API when user OAuth consent is not yet granted.
+  Triggers a major version bump (v3 → v4) requiring site admin approval.
+
+### Changed
+
+- `readPage` action: Try `asUser()` first (preferred, respects user
+  permissions). Fall back to `asApp()` with Confluence v2 API
+  (`/wiki/api/v2/pages/{id}?body-format=storage`) when `asUser()` throws
+  "Authentication Required" (user hasn't completed OAuth consent).
+  This fixes Confluence page reading for new installations where the user
+  interacted with Jira first (triggering Jira consent) but never triggered
+  Confluence consent.
+- `read-page` action: `pageId` input changed from `required: false` to
+  `required: true`. Description now includes Confluence URL format with
+  extraction instructions for the agent. This forces the LLM to extract
+  and provide the page ID from the attachment URL.
+- Agent prompt: Added explicit Confluence URL extraction pattern
+  (`/wiki/spaces/MAR/pages/6422529/Title` → extract `6422529`) in
+  CONTEXT IDENTIFICATION section. Trimmed to stay within prompt limits.
+- `AGENT_INSTRUCTIONS.md`: Synced with manifest prompt - same URL patterns.
+- `skills/read-context/SKILL.md`: Step 3 updated with URL format example.
+
+### Fixed
+
+- Rovo agent never calls `read-page` for Confluence (Critical): The agent
+  saw the Confluence page attachment URL but couldn't extract the numeric
+  page ID, so it skipped calling the tool and fabricated "authentication
+  issue". Root cause: `pageId` was `required: false` and the action
+  description didn't explain the URL format. Fixed by making `pageId`
+  required and adding extraction instructions to both the action description
+  and agent prompt.
+- Confluence `readPage` fails with "Authentication Required" (Critical):
+  `api.asUser().requestConfluence()` throws when the user hasn't completed
+  per-user OAuth consent for Confluence scopes. This happens when the user
+  only interacted via Jira (auto-consent) or Rovo (no browser consent flow).
+  Fixed with `asApp()` fallback using Confluence v2 API + `read:page:confluence`
+  scope.
+- Teamwork Graph ingestion fails with "Unsupported entity type" (Critical):
+  `graph.setObjects()` in both `provenance.js` and `connector.js` used the
+  old schema (`externalId`, `objectType`, `title`, `attributes`). The
+  Teamwork Graph API now requires the v2 schema (`schemaVersion: '1.0'`,
+  `id`, `displayName`, `permissions`, nested `'atlassian:document'` with
+  `type.category` and `content`). Updated both files to the new format.
+  Objects now use `category: 'IMAGE'` and embed generation metadata
+  (model, provider, source) in `content.text` for Rovo Search indexing.
+- Teamwork Graph provenance invisible from Confluence agent (Critical):
+  Connection IDs were stored in KVS (`twg:connections`), which is
+  product-scoped. The connector runs in Jira context, but Rovo generations
+  from the Confluence agent couldn't see the connection IDs. Migrated
+  connection ID storage to Forge App Properties (`sf-twg-connections`),
+  which is site-scoped and shared across all products - same pattern as
+  quota storage.
+
 ## [8.9.0] - 2026-12-21
 
 ### Added
@@ -19,8 +77,6 @@ All notable changes will be documented here. The format follows [Keep a Changelo
   SeaForge feature, Jira panel, Rovo agent (Jira + Confluence), BYOK, attach/
   insert, Teamwork Graph, MCP, troubleshooting. Includes installation steps,
   conversation starters, example conversation, Marketplace links, and contact info.
-- Demo setup (`_docs-workflow/hackathon/codegeist/demo-setup.md`): Pre-built
-  Jira issues and Confluence pages for Codegeist demo recording.
 
 ### Changed
 

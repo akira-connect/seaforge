@@ -198,18 +198,19 @@ Rovo MCP Server -----+         |
 
 ### Tech stack
 
-| Layer    | Technology                                                           |
-| -------- | -------------------------------------------------------------------- |
-| Platform | Atlassian Forge (serverless)                                         |
-| Frontend | UI Kit 2 (`@forge/react`) with `render: native`                      |
-| Agent    | Rovo Agent (10 actions + 2 skills)                                   |
-| MCP      | Forge MCP Server (10 tools for external AI agents)                   |
-| Image    | Runway API (6 models) + BabySea API (2 models)                       |
-| Quota    | Forge App Properties (site-scoped, shared across Jira + Confluence)  |
-| Storage  | Forge KVS (`@forge/kvs`) for API keys and dedup locks                |
-| Graph    | Teamwork Graph (`@forge/teamwork-graph`) for generation provenance   |
-| Auth     | `api.asUser().requestJira(/rest/api/3/myself)` for user verification |
-| CI/CD    | GitLab CI (SAST, Forge deploy) + Forge CLI                           |
+| Layer    | Technology                                                                     |
+| -------- | ------------------------------------------------------------------------------ |
+| Platform | Atlassian Forge (serverless)                                                   |
+| Frontend | UI Kit 2 (`@forge/react`) with `render: native`                                |
+| Agent    | Rovo Agent (10 actions + 2 skills)                                             |
+| MCP      | Forge MCP Server (10 tools for external AI agents)                             |
+| Image    | Runway API (6 models) + BabySea API (2 models)                                 |
+| Quota    | Forge App Properties (site-scoped, shared across Jira + Confluence)            |
+| Storage  | Forge KVS (`@forge/kvs`) for API keys and dedup locks                          |
+| Graph    | Teamwork Graph (`@forge/teamwork-graph`) for generation provenance (v2 schema) |
+| State    | Forge App Properties (site-scoped) for quota + graph connection IDs            |
+| Auth     | `api.asUser().requestJira(/rest/api/3/myself)` for user verification           |
+| CI/CD    | GitLab CI (SAST, Forge deploy) + Forge CLI                                     |
 
 ## E. Forge Modules
 
@@ -336,10 +337,20 @@ forge install --non-interactive --site your-site.atlassian.net --product conflue
 
 ### Upgrade after scope changes
 
+As the **app developer**, run:
+
 ```bash
 forge install --non-interactive --upgrade --site your-site.atlassian.net --product jira --environment production
 forge install --non-interactive --upgrade --site your-site.atlassian.net --product confluence --environment production
 ```
+
+As a **site admin** (for sites you don't own), approve the upgrade from the Atlassian admin console:
+
+```
+https://admin.atlassian.com/s/{CLOUD_ID}/user-connected-apps/tab/installed
+```
+
+Find SeaForge in the list, click **Update** to approve the new scopes. The `CLOUD_ID` is in your site URL (e.g. `124711fe-8f78-438d-b7de-54b0a999d2f4`).
 
 ## J. Security
 
@@ -352,6 +363,7 @@ SeaForge keeps its runtime safeguards in code:
 - Personal API keys stored in Forge secret storage (`kvs.setSecret`), scoped by Atlassian account ID
 - API keys validated with 3-layer check before storage: empty rejection, prefix format (`bye_` for BabySea, `key_` for Runway), and live API validation against provider endpoint (`/health/inference/models` for BabySea, `/organization` for Runway)
 - Jira attachments use context-authoritative issue keys (not payload-supplied)
+- Confluence reads use `api.asUser().requestConfluence()` with `read:confluence-content.all` scope, with `asApp()` fallback via Confluence v2 API (`read:page:confluence`) when user OAuth consent is not yet granted
 - Confluence uploads use `api.asUser().requestConfluence()` with `write:confluence-file` scope
 - Free-tier quota uses Forge App Properties (`/rest/forge/1/app/properties`), site-scoped, shared across Jira and Confluence. PUT 201 vs 200 distinguishes create from update.
 - Dedup lock prevents Rovo dual-dispatch from burning duplicate credits. Per-accountId lock with `FAIL_IF_EXISTS`, TTL-based stale recovery, and result replay ensures only one generation runs per request regardless of dispatch timing (measured 21+ second gaps in production).
