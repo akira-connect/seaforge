@@ -229,6 +229,8 @@
       }
 
       .eyebrow-mark {
+        flex: 0 0 auto;
+        align-self: center;
         width: 9px;
         height: 9px;
         background: var(--coral);
@@ -284,6 +286,9 @@
       }
 
       .hero-note-text {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
         font-weight: 500;
       }
 
@@ -527,7 +532,6 @@
 
       .surface-grid.single {
         grid-template-columns: 1fr;
-        max-width: 720px;
       }
 
       .surface {
@@ -990,7 +994,7 @@
       }
 
       .copyright {
-        margin: 0.8rem 0 0;
+        margin: 0;
         color: var(--muted);
         font-size: 0.8rem;
       }
@@ -1078,9 +1082,14 @@
 
         .nav-links {
           width: 100%;
-          justify-content: space-between;
-          gap: 0.45rem;
+          flex-wrap: wrap;
+          justify-content: flex-start;
+          gap: 0.45rem 0.8rem;
           padding-bottom: 0.2rem;
+        }
+
+        .nav-links .button {
+          margin-left: auto;
         }
 
         .nav-links > a:not(.button) {
@@ -1093,9 +1102,21 @@
           font-size: 0.8rem;
         }
 
+        .nav-links .button span {
+          display: none;
+        }
+
         .hero {
           padding-top: 3rem;
           padding-bottom: 3.2rem;
+        }
+
+        .hero-actions {
+          width: 100%;
+        }
+
+        .hero-actions .button {
+          flex: 1 1 auto;
         }
 
         h1 {
@@ -1160,6 +1181,26 @@
           grid-template-columns: 1fr;
         }
 
+        .surface-grid {
+          margin-inline: -0.5rem;
+        }
+
+        .surface-heading {
+          justify-content: center;
+          text-align: center;
+        }
+
+        .surface figcaption {
+          align-items: center;
+          flex-direction: column;
+          gap: 0.65rem;
+        }
+
+        .surface figcaption p {
+          width: 100%;
+          text-align: center;
+        }
+
         .feature {
           min-height: 0;
         }
@@ -1212,8 +1253,9 @@
             href="https://developer.atlassian.com/console/install/dd458d0d-44ec-4274-9e40-0e52a41d55a1?signature=AYABeEWQrhrWdWHptA8CDpa6ircAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBkN6DW5gvP9g5Xn6h%2BYTuwAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDGwg3f7Yjc0UD%2BL72QIBEIA7qOw11fcsonRm6Aq%2B%2F%2FNc5nu7NJAIh7zXvNQJSd%2B0abeFERUUdPc1IQGApwPIxDc8Ib7Av9qOhMZK%2FaIAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH%2FWH0TDpSShd7xb7eWFVJTAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMKNClUxaB0s8oKAXUAgEQgDudrKaupHBYBsvlaCjyyQxOZrqF6TWxpaGXTPxLpG26K6%2FW2Ff2%2FNrFDuA28%2FY9FKx9Ui3kYtRy3ukGvgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAd2yy1PkTl%2BCCsllR6srJcYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxBd9cuad4BoTXyXwECARCAO%2Bu%2FoAQAN92wl8aLeNXu7CA833KAKz%2B7kd2wocN39Sf%2BZP2wE6iW2tkxEIqH6v%2ByezHRGCh%2BE3MGtVOoAgAAAAAMAAAQAAAAAAAAAAAAAAAAAM2XD5lU90BP%2BKagS8rzPLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJzBQO2Q9aTdxdN349ChadBJlzq1H1GF7pYAonhDzQQFrINGnWSCOIyIt89jYZsLN8it4JlF%2FbktVIMpKFQ0cHixuE%3D&product=confluence&product=jira"
             target="_blank"
             rel="noreferrer"
+            aria-label="Install SeaForge"
           >
-            <img src="public/icons/atlassian.svg" alt="" style="width:18px;height:18px;filter:brightness(0) invert(1)"> Install SeaForge
+            <img src="public/icons/atlassian.svg" alt="" style="width:18px;height:18px;filter:brightness(0) invert(1)"> <span>Install SeaForge</span>
           </a>
         </div>
       </nav>
@@ -1251,9 +1293,10 @@
               >
             </div>
             <div class="hero-note">
-              <span class="hero-note-text">Built on Atlassian Forge</span>
-              <div class="hero-icons">
+              <span class="hero-note-text">Built on Atlassian Forge
                 <span class="hero-icon-item"><svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" fill="none"><path d="M224.691 182.055L132.555 224.728L107.5 212.709L123.682 205.209L85.4273 187.491L70.1818 194.8L43.6182 182.055L132.555 139.373L224.691 182.055Z" fill="#FCA700"/><path d="M224.691 89.4361L132.555 132.1L43.6182 89.4361L118.727 53.3906L166.336 76.2361L181.273 69.3179L224.691 89.4361Z" fill="#1868DB"/><path d="M43.6091 135.747L132.545 178.42L224.691 135.747L132.545 93.0742L43.6091 135.747Z" fill="#82B536"/></svg> Forge</span>
+              </span>
+              <div class="hero-icons">
                 <span class="hero-icon-item"><svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none"><g transform="translate(-162 -278)"><path d="M162 302C162 288.745 172.745 278 186 278H234C247.255 278 258 288.745 258 302V350C258 363.255 247.255 374 234 374H186C172.745 374 162 363.255 162 350V302Z" fill="#1868DB"/><g clip-path="url(#hj)"><path d="M197.895 340.094H192.486C184.328 340.094 178.475 335.097 178.475 327.78H207.561C209.068 327.78 210.044 328.85 210.044 330.367V359.636C202.772 359.636 197.895 353.746 197.895 345.537V340.094ZM212.261 325.549H206.851C198.693 325.549 192.841 320.641 192.841 313.324H221.926C223.434 313.324 224.498 314.306 224.498 315.823V345.091C217.226 345.091 212.261 339.201 212.261 330.992V325.549ZM226.715 311.093H221.305C213.147 311.093 207.295 306.096 207.295 298.779H236.38C237.888 298.779 238.863 299.85 238.863 301.278V330.546C231.592 330.546 226.715 324.657 226.715 316.447V311.093Z" fill="white"/></g></g><defs><clipPath id="hj"><rect width="60.39" height="60.86" fill="white" transform="translate(178.475 298.78)"/></clipPath></defs></svg> Jira</span>
                 <span class="hero-icon-item"><svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none"><g transform="translate(-162 -906)"><path d="M162 930C162 916.745 172.745 906 186 906H234C247.255 906 258 916.745 258 930V978C258 991.255 247.255 1002 234 1002H186C172.745 1002 162 991.255 162 978V930Z" fill="#1868DB"/><g clip-path="url(#hc)"><path d="M231.479 963.06C216.666 955.897 212.338 954.827 206.097 954.827C198.773 954.827 192.532 957.873 186.956 966.436L186.04 967.835C185.291 968.988 185.125 969.4 185.125 969.894C185.125 970.388 185.375 970.799 186.29 971.376L195.694 977.221C196.193 977.55 196.61 977.715 197.026 977.715C197.525 977.715 197.858 977.468 198.357 976.727L199.855 974.422C202.185 970.882 204.266 969.729 206.929 969.729C209.259 969.729 212.005 970.388 215.417 972.034L225.238 976.645C226.236 977.139 227.318 976.892 227.817 975.739L232.478 965.53C232.977 964.377 232.644 963.636 231.479 963.06ZM188.287 945.03C203.101 952.193 207.428 953.263 213.67 953.263C220.993 953.263 227.235 950.217 232.811 941.654L233.726 940.255C234.475 939.102 234.642 938.69 234.642 938.196C234.642 937.702 234.392 937.291 233.476 936.714L224.072 930.869C223.573 930.54 223.157 930.375 222.741 930.375C222.242 930.375 221.909 930.622 221.409 931.363L219.911 933.668C217.581 937.208 215.501 938.361 212.838 938.361C210.507 938.361 207.761 937.702 204.349 936.056L194.529 931.445C193.53 930.951 192.448 931.198 191.949 932.351L187.289 942.56C186.789 943.713 187.122 944.454 188.287 945.03Z" fill="white"/></g></g><defs><clipPath id="hc"><rect width="49.52" height="47.34" fill="white" transform="translate(185.125 930.375)"/></clipPath></defs></svg> Confluence</span>
                 <span class="hero-icon-item"><svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" fill="none"><g transform="translate(-162 -2571)"><path d="M213.774 2642.83L180.804 2661.86L174.238 2658.07C170.381 2655.85 167.994 2651.72 167.994 2647.28V2604.76C167.994 2600.3 170.367 2596.19 174.235 2593.97L201.934 2577.99C201.873 2578.16 201.814 2578.34 201.759 2578.51C201.246 2580.1 200.974 2581.78 200.974 2583.5V2626.02C200.974 2631.86 204.085 2637.25 209.156 2640.16L213.774 2642.83Z" fill="#1868DB"/><path d="M213.774 2642.83L180.804 2661.86L211.086 2679.33C214.874 2681.52 219.535 2681.56 223.353 2679.45C223.422 2679.4 223.496 2679.35 223.574 2679.3C226.295 2677.73 228.284 2675.22 229.22 2672.31C229.601 2671.11 229.802 2669.84 229.802 2668.54V2652.07L213.774 2642.83Z" fill="#6A9A23"/><path d="M260.438 2593.93L253.374 2589.85L220.405 2608.89L225.521 2611.84C230.592 2614.75 233.702 2620.14 233.702 2625.98V2668.5C233.702 2670.22 233.429 2671.9 232.915 2673.5C232.86 2673.67 232.802 2673.84 232.741 2674.01L260.441 2658.03C264.309 2655.81 266.681 2651.7 266.681 2647.24V2604.72C266.681 2600.28 264.294 2596.15 260.438 2593.93Z" fill="#AF59E0"/><path d="M220.394 2608.89L204.862 2599.93V2583.46C204.862 2582.16 205.063 2580.89 205.443 2579.69C206.377 2576.79 208.364 2574.27 211.082 2572.7L211.09 2572.7C211.168 2572.65 211.242 2572.61 211.311 2572.55C215.13 2570.45 219.791 2570.48 223.578 2572.67L253.364 2589.85L220.394 2608.89Z" fill="#FCA700"/></g></svg> Rovo</span>
@@ -1296,7 +1339,7 @@
             <p class="eyebrow">
               <span class="eyebrow-mark"></span> More than a prompt box
             </p>
-            <h2>From the work itself to a visual your team can use.</h2>
+            <h2>From the work context to visuals your team can use.</h2>
           </div>
           <p>
             SeaForge connects the context, creative choices, and image
@@ -1457,7 +1500,7 @@
               <img src="public/team-work-graph.png" alt="SeaForge Teamwork Graph connector showing indexed objects" loading="lazy" />
               <figcaption>
                 <span class="surface-tag"><img src="public/icons/atlassian.svg" alt=""> Teamwork Graph</span>
-                <p><strong>Full Provenance</strong> Every generation is indexed with model, prompt, creator, and source issue.</p>
+                <p><strong>Full Provenance</strong> Every generation is indexed with its model, prompt, creator, and source issue, giving your team a clear, searchable record of how each visual was made and the work that inspired it.</p>
               </figcaption>
             </figure>
           </div>
@@ -1688,6 +1731,35 @@
               to the frontend. Only a boolean status is exposed to the UI.
             </p>
           </details>
+          <details>
+            <summary>Who can install SeaForge?</summary>
+            <p>
+              An Atlassian admin can install SeaForge from the Marketplace. If
+              you're not an admin, request the app through your Atlassian site.
+            </p>
+          </details>
+          <details>
+            <summary>Where do I generate images?</summary>
+            <p>
+              Generate images by chatting with the SeaForge agent in Rovo Chat.
+              The Jira panel manages your quota and API key; the Confluence
+              dashboard also lets you insert generated images into pages.
+            </p>
+          </details>
+          <details>
+            <summary>Can I change the recommendation before generating?</summary>
+            <p>
+              Yes. Ask SeaForge to adjust the recommended model, aspect ratio,
+              or prompt. It waits for your confirmation before generating.
+            </p>
+          </details>
+          <details>
+            <summary>Can teammates share an API key?</summary>
+            <p>
+              No. API keys are stored per Atlassian account, so each team
+              member manages their own provider key.
+            </p>
+          </details>
         </div>
       </section>
 
@@ -1698,7 +1770,7 @@
               <span class="eyebrow-mark"></span> Bring the brief. Make it
               visual.
             </p>
-            <h2>Let your work spark the next image.</h2>
+            <h2>Let your work spark the next image, starting today.</h2>
             <p>
               Bring SeaForge into your Atlassian workspace and start with 20
               free generations.
@@ -1733,16 +1805,28 @@
           </a>
           <nav class="footer-links" aria-label="Footer navigation">
             <a
+              href="https://builder.aws.com/content/3NPDnj7JmcEX6NWPlmQa2mADUKx/seaforge-ai-image-generation-for-jira-and-confluence"
+              target="_blank"
+              rel="noreferrer"
+              ><img src="public/icons/aws.svg" alt="" /> About</a
+            >
+            <a
+              href="https://www.producthunt.com/products/seaforge"
+              target="_blank"
+              rel="noreferrer"
+              ><img src="public/icons/product-hunt.svg" alt="" /> Launch</a
+            >
+            <a
               href="https://developer.atlassian.com/console/install/dd458d0d-44ec-4274-9e40-0e52a41d55a1?signature=AYABeEWQrhrWdWHptA8CDpa6ircAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBkN6DW5gvP9g5Xn6h%2BYTuwAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDGwg3f7Yjc0UD%2BL72QIBEIA7qOw11fcsonRm6Aq%2B%2F%2FNc5nu7NJAIh7zXvNQJSd%2B0abeFERUUdPc1IQGApwPIxDc8Ib7Av9qOhMZK%2FaIAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH%2FWH0TDpSShd7xb7eWFVJTAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMKNClUxaB0s8oKAXUAgEQgDudrKaupHBYBsvlaCjyyQxOZrqF6TWxpaGXTPxLpG26K6%2FW2Ff2%2FNrFDuA28%2FY9FKx9Ui3kYtRy3ukGvgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAd2yy1PkTl%2BCCsllR6srJcYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxBd9cuad4BoTXyXwECARCAO%2Bu%2FoAQAN92wl8aLeNXu7CA833KAKz%2B7kd2wocN39Sf%2BZP2wE6iW2tkxEIqH6v%2ByezHRGCh%2BE3MGtVOoAgAAAAAMAAAQAAAAAAAAAAAAAAAAAM2XD5lU90BP%2BKagS8rzPLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJzBQO2Q9aTdxdN349ChadBJlzq1H1GF7pYAonhDzQQFrINGnWSCOIyIt89jYZsLN8it4JlF%2FbktVIMpKFQ0cHixuE%3D&product=confluence&product=jira"
               target="_blank"
               rel="noreferrer"
-              ><img src="public/icons/atlassian.svg" alt="" /> Atlassian Installation App</a
+              ><img src="public/icons/atlassian.svg" alt="" /> Install</a
             >
             <a
               href="https://gitlab.com/ariesrandy-labs3/seaforge"
               target="_blank"
               rel="noreferrer"
-              ><img src="public/icons/gitlab.svg" alt="" /> GitLab</a
+              ><img src="public/icons/gitlab.svg" alt="" /> Repository</a
             >
             <a
               href="https://youtu.be/PCtJoLdMUg8"
@@ -1754,13 +1838,13 @@
               href="https://babysea.ai/support"
               target="_blank"
               rel="noreferrer"
-              ><img src="public/icons/babysea.png" alt="" /> Support</a
+              ><img src="public/icons/email.svg" alt="" /> Support</a
             >
           </nav>
+          <p class="copyright">
+            &copy; 2026 SeaForge by BabySea.
+          </p>
         </div>
-        <p class="copyright">
-          &copy; 2026 SeaForge by BabySea.
-        </p>
       </div>
     </footer>
   </body>
