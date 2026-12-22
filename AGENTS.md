@@ -65,6 +65,7 @@ Rovo dual-dispatch (measured 21+ second gaps between dispatches in production).
 │   │   └── ui-resolver.js          # Backend resolver for UI invoke()
 │   └── frontend/
 │       └── main-ui-kit/
+│           ├── seaforge-panel.jsx  # Shared quota + API key panel component (UI Kit 2)
 │           ├── issue-panel.jsx     # Jira issue context + panel (UI Kit 2)
 │           └── dashboard.jsx       # Confluence dashboard (UI Kit 2)
 └── test/
@@ -83,14 +84,14 @@ Rovo dual-dispatch (measured 21+ second gaps between dispatches in production).
 | `jira:issuePanel`       | `babysea-panel`                   | Expandable panel below issue description                                                                           |
 | `confluence:globalPage` | `babysea-dashboard`               | SeaForge dashboard page in Confluence                                                                              |
 | `graph:connector`       | `babysea-connector`               | Sync generated assets to Teamwork Graph                                                                            |
-| `function` × 12         | Various                           | Backend handlers for all modules                                                                                   |
+| `function` × 13         | Various                           | Backend handlers for all modules                                                                                   |
 
 ## API Key Resolution Order
 
 ### Runway (`runway-client.js`)
 
 1. User's own key: Forge KVS `runway-api-key:<accountId>` (unlimited, set via UI panel)
-2. Service key: Forge env `RUNWAYML_API_SECRET` (5 free images per user)
+2. Service key: Forge env `RUNWAYML_API_SECRET` (20 free images per user)
 3. No key → throws `NO_RUNWAY_KEY`
 
 ### BabySea (`babysea-client.js`)

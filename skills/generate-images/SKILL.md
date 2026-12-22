@@ -11,7 +11,7 @@ Generate images through Runway or BabySea using context gathered from Jira or Co
 
 The active provider is auto-detected from the user's API key:
 
-- No API key → Runway free tier (5 images via service key, default)
+- No API key → Runway free tier (20 images via service key, default)
 - Runway key (`key_xxx`) → Runway (unlimited)
 - BabySea key (`bye_xxx`) → BabySea (unlimited)
 
@@ -27,12 +27,12 @@ If the provider changed, update the model recommendation accordingly.
 ### check-quota
 
 Use `check-quota` before generation. It reports the active provider, whether the
-account has a personal key, and remaining generations from the five-image free tier.
+account has a personal key, and remaining generations from the free tier.
 
 ### runway-generate
 
 Use `runway-generate` to create one image via Runway from a confirmed prompt.
-This is the default provider for the free tier (5 images, no key needed).
+This is the default provider for the free tier (20 images, no key needed).
 
 Supported inputs:
 

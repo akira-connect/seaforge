@@ -11,11 +11,11 @@ authors:
     email: dev@babysea.ai
 identifiers:
   - type: url
-    value: 'https://seaforge.babysea.live'
-    description: Website
-  - type: url
     value: 'https://gitlab.com/ariesrandy-labs3/seaforge'
     description: Repository
+  - type: url
+    value: 'https://seaforge.babysea.live'
+    description: Website
   - type: url
     value: 'https://builder.aws.com/content/3NPDnj7JmcEX6NWPlmQa2mADUKx/seaforge-ai-image-generation-for-jira-and-confluence'
     description: Blog

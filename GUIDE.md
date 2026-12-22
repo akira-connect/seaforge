@@ -295,6 +295,21 @@ The agent re-checks the provider before every generation, so it always uses the 
 
 Saving a Runway key removes any existing BabySea key, and vice versa. Only one provider can be active per user at a time.
 
+### Available models
+
+| Provider | Model                    | Speed  | Notes                                                           |
+| -------- | ------------------------ | ------ | --------------------------------------------------------------- |
+| Runway   | Nano Banana 3            | 10-20s | Google. Default for text-to-image. Best quality.                |
+| Runway   | Nano Banana 2.1          | 10-20s | Google.                                                         |
+| Runway   | GPT Image 2.6 Sunburst   | 15-30s | OpenAI.                                                         |
+| Runway   | GPT Image 2.5 Flare      | 15-30s | OpenAI.                                                         |
+| Runway   | Runway Gen 4 Image       | 20-40s | Supports 21:9 ratio.                                            |
+| Runway   | Runway Gen 4 Image Turbo | 15-25s | Default for image-to-image (requires reference). Supports 21:9. |
+| BabySea  | Runway Gen 4 Image       | 20-40s | Same model, routed via BabySea API.                             |
+| BabySea  | Runway Gen 4 Image Turbo | 15-25s | Same model, routed via BabySea API.                             |
+
+**Aspect ratios:** 1:1, 16:9, 9:16, 4:3, 3:4, and 21:9 (21:9 available on Gen 4 models only). SeaForge picks the best fit from your work context.
+
 ---
 
 ## 6. Attach Images to Jira Issues
@@ -307,9 +322,12 @@ After generating an image in Rovo Chat, you can attach it to a Jira issue.
 2. Open the Jira issue
 3. Drag the saved file onto the issue, or click **Attach** → select the file
 
-### Method 2: Use the SeaForge panel (coming soon)
+### Method 2: Attach from the SeaForge panel
 
-The SeaForge Jira panel will support attaching generated images directly to the current issue from the UI. The agent will guide you through this process after generation.
+1. After generating an image in Rovo Chat, open the Jira issue
+2. In the SeaForge issue panel, the most recent generation is available
+3. Click **Attach to Issue** to upload the image as a Jira attachment
+4. The image appears in the issue's attachment list
 
 ---
 
@@ -323,9 +341,13 @@ After generating an image, you can insert it into a Confluence page.
 2. Open the Confluence page in edit mode
 3. Drag the saved file into the editor, or use **Insert** → **Files and images**
 
-### Method 2: Use the SeaForge Dashboard
+### Method 2: Upload as a page attachment
 
-The Confluence Dashboard supports inserting generated images directly into any page you have permission to edit. The image is uploaded as an attachment, while the model and prompt attribution are preserved in the page body.
+1. Right-click the generated image in Rovo Chat → **Save image as...**
+2. Open the Confluence page
+3. Click **⋯** (more actions) → **Attachments** → **Upload files**
+4. Select the saved image file
+5. The image is now available as a page attachment and can be inserted into the page body using the editor
 
 ---
 

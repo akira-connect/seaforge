@@ -9,13 +9,13 @@
  *     Confluence had separate slot namespaces, causing double-counting).
  *
  * Architecture:
- *   - 5 property keys per user: sf-q-{accountId}-{1..20}
+ *   - 20 property keys per user: sf-q-{accountId}-{1..20}
  *   - reserveSlot: PUT each key → 201 (created) = slot acquired,
  *     200 (updated) = slot already taken → try next
  *   - canGenerate: GET each key → 200 = taken, 404 = free
  *   - completeSlot: NO-OP (property is permanent)
  *   - releaseSlot: DELETE the property on generation failure
- *   - resetQuota: DELETE all 5 properties
+ *   - resetQuota: DELETE all 20 properties
  *
  * @module quota
  */
@@ -91,15 +91,15 @@ async function deleteAppProp(key) {
  * (acquireDedup in action handlers), so reserveSlot is never called
  * concurrently for the same user from dual-dispatch.
  *
- * For each slot 1→5:
+ * For each slot 1→20:
  *   1. GET to check if the slot exists (fast, read-only, no side effects)
  *   2. If exists → skip to next slot (no write, preserves original data)
  *   3. If GET fails → fall through to PUT (don't skip a potentially free slot)
  *   4. PUT to create. 201 = acquired, 200 = already taken → try next
  *
  * @param {string} accountId
- * @returns {Promise<number>} slot number (1-5)
- * @throws {Error} QUOTA_EXCEEDED when all 5 slots are taken
+ * @returns {Promise<number>} slot number (1-20)
+ * @throws {Error} QUOTA_EXCEEDED when all 20 slots are taken
  */
 export async function reserveSlot(accountId) {
   for (let slot = 1; slot <= FREE_TIER_LIMIT; slot += 1) {
@@ -236,7 +236,7 @@ export async function getProvider(accountId) {
 
 /**
  * Reset quota for a user (dev/test helper).
- * Deletes all 5 app property slot keys.
+ * Deletes all 20 app property slot keys.
  *
  * @param {string} accountId
  * @returns {Promise<void>}
