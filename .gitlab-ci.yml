@@ -218,34 +218,8 @@ deploy:forge:
     name: development
     url: https://babysea.atlassian.net
 
-# ── Cloudflare Pages Deploy ─────────────────────────────
-# Deploys the static homepage (index.html + public/) to Cloudflare Pages
-# Runs only on main branch after all checks pass
-# Requires CI/CD variables: CLOUDFLARE_ACCOUNT_ID, CLOUDFLARE_API_TOKEN
-
-deploy:homepage:
-  description: Deploy SeaForge homepage to Cloudflare Pages
-  stage: deploy
-  image: node:24-bookworm
-  timeout: 5m
-  interruptible: false
-  resource_group: cloudflare-pages
-  rules:
-    - if: '$CI_COMMIT_BRANCH == "main"'
-      when: on_success
-  needs:
-    - verify:format
-    - verify:lint
-  script:
-    - npm install -g wrangler
-    - |
-      echo "=== Deploy: Homepage → Cloudflare Pages ==="
-      wrangler pages deploy . \
-        --project-name=seaforge \
-        --branch=main \
-        --commit-hash="$CI_COMMIT_SHORT_SHA" \
-        --commit-message="$CI_COMMIT_TITLE"
-      echo "✅ Homepage deployed to Cloudflare Pages."
-  environment:
-    name: production
-    url: https://seaforge.babysea.workers.dev
+# ── Cloudflare Pages ────────────────────────────────────
+# Homepage (index.html + public/) is deployed to Cloudflare Pages
+# via Cloudflare's GitLab integration (auto-builds on push to main).
+# No CI/CD job needed - Cloudflare handles deployment directly.
+# Project: seaforge | URL: https://seaforge.babysea.workers.dev

@@ -11,6 +11,21 @@ All notable changes will be documented here. The format follows [Keep a Changelo
 
 ---
 
+## [9.2.1] - 2026-12-22
+
+### Added
+
+- Cloudflare Pages badge in README (monitors `seaforge.babysea.workers.dev`).
+- Homepage deployed to Cloudflare Pages via GitLab integration (auto-builds
+  on push to main). No CI/CD job or Cloudflare tokens needed in GitLab.
+
+### Changed
+
+- GitLab CI: removed `deploy:homepage` wrangler job - Cloudflare deploys
+  directly from GitLab via its own Git integration (same pattern as Monica
+  with AWS Amplify). Replaced with documentation comment.
+- README CI/CD tech stack row updated to include Cloudflare Pages deployment.
+
 ## [9.2.0] - 2026-12-22
 
 ### Added
