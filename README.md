@@ -27,6 +27,7 @@ Turn your work context into production visuals. Rovo reads your Jira issues and 
 
 <strong>Checks</strong>
 
+[![Cloudflare Pages](https://img.shields.io/website?url=https%3A%2F%2Fseaforge.babysea.workers.dev&style=for-the-badge&label=cloudflare%20pages&logo=cloudflare&logoColor=white&color=F48120)](https://seaforge.babysea.workers.dev)
 [![GitLab](https://img.shields.io/gitlab/pipeline-status/ariesrandy-labs3%2Fseaforge?branch=main&style=for-the-badge&logo=gitlab&logoColor=white&label=gitlab&color=FC6D26)](https://gitlab.com/ariesrandy-labs3/seaforge/-/pipelines?ref=main)
 [![Forge Deployment](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fgitlab.com%2Fapi%2Fv4%2Fprojects%2F90218699%2Fpipelines%3Fref%3Dmain%26per_page%3D1&query=%24%5B0%5D.status&style=for-the-badge&logo=atlassian&logoColor=white&label=forge%20deployment&color=1868DB)](https://gitlab.com/ariesrandy-labs3/seaforge/-/pipelines?ref=main)
 
