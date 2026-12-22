@@ -138,7 +138,7 @@ async function syncGenerations(connectionId, config) {
 
   try {
     // Fetch recent generations from BabySea
-    const response = await fetch(`${BABYSEA_API_BASE}/image/list`, {
+    const response = await fetch(`${BABYSEA_API_BASE}/content/list`, {
       headers: {
         Authorization: `Bearer ${apiKey}`,
         'User-Agent': 'SeaForge-Connector/1.0',
@@ -149,11 +149,19 @@ async function syncGenerations(connectionId, config) {
       console.error(
         `[SeaForge Connector] BabySea API error: ${response.status}`,
       );
-      return { success: false };
+      return {
+        success: false,
+        message: `BabySea API returned ${response.status}`,
+      };
     }
 
     const data = await response.json();
-    const generations = data.generations || data.data || [];
+    // BabySea /v1/content/list returns { data: { generations: [...] } }
+    // Filter: only succeeded generations that haven't been removed
+    const generations = (data.data?.generations || []).filter(
+      (/** @type {any} */ g) =>
+        g.generation_status === 'succeeded' && !g.generation_removed,
+    );
 
     if (generations.length === 0) {
       console.log('[SeaForge Connector] No generations to sync');
@@ -161,16 +169,22 @@ async function syncGenerations(connectionId, config) {
     }
 
     // Map generations to Teamwork Graph objects (v2 schema)
+    // BabySea field names: generation_id, model_identifier,
+    // generation_output_file (array), generation_prompt (may be absent),
+    // created_at (may be absent)
     const objects = generations.map((/** @type {any} */ gen) => ({
       schemaVersion: '1.0',
-      id: `babysea-gen-${gen.generation_id || gen.id}`,
+      id: `babysea-gen-${gen.generation_id}`,
       updateSequenceNumber: Date.now(),
       displayName: gen.generation_prompt
         ? `AI Generated: ${gen.generation_prompt.substring(0, 100)}`
-        : `BabySea Generation ${gen.generation_id || gen.id}`,
+        : `BabySea Generation ${gen.generation_id}`,
       url: gen.generation_output_file?.[0] || 'https://babysea.ai',
-      createdAt: gen.created_at || new Date().toISOString(),
-      lastUpdatedAt: gen.created_at || new Date().toISOString(),
+      createdAt: gen.generation_created_at || new Date().toISOString(),
+      lastUpdatedAt:
+        gen.generation_completed_at ||
+        gen.generation_created_at ||
+        new Date().toISOString(),
       permissions: [
         {
           accessControls: [{ principals: [{ type: 'EVERYONE' }] }],
@@ -185,8 +199,8 @@ async function syncGenerations(connectionId, config) {
           mimeType: 'text/plain',
           text: [
             gen.generation_prompt || 'AI-generated visual content',
-            `Model: ${gen.generation_model || 'unknown'}`,
-            `Provider: ${gen.generation_provider || 'unknown'}`,
+            `Model: ${gen.model_identifier || 'unknown'}`,
+            `Provider: BabySea`,
           ]
             .filter(Boolean)
             .join('. '),

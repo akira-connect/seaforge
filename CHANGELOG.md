@@ -11,6 +11,30 @@ All notable changes will be documented here. The format follows [Keep a Changelo
 
 ---
 
+## [9.1.0] - 2026-12-22
+
+### Fixed
+
+- Teamwork Graph connector sync endpoint (Critical): `syncGenerations` in
+  `connector.js` called `GET /v1/image/list` which returned 404 after the
+  BabySea API route refactoring. Fixed to `GET /v1/content/list` (the current
+  endpoint). This caused every connector CREATED/UPDATED event to fail bulk
+  sync, leaving only real-time provenance as the indexing path.
+- Connector response parsing: `data.generations || data.data` fallback
+  incorrectly extracted the `data` object itself instead of the nested
+  `data.generations` array. Fixed to `data.data?.generations`.
+- Connector field mapping: `generation_model` and `generation_provider`
+  don't exist in the BabySea API response. Fixed to `model_identifier`
+  and hardcoded `'BabySea'` provider (connector only syncs BabySea
+  generations). Also fixed `created_at` → `generation_created_at` and
+  added `generation_completed_at` for `lastUpdatedAt`.
+- Connector generation status filter: BabySea API returns `'succeeded'`
+  not `'completed'`. Fixed filter to match actual API status value.
+- Connector now filters out failed and removed generations before ingestion
+  (`generation_status === 'succeeded' && !generation_removed`).
+- Connector sync failure now returns a descriptive error message instead of
+  bare `{ success: false }`.
+
 ## [9.0.0] - 2026-12-21
 
 ### Added

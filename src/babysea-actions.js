@@ -128,7 +128,7 @@ export async function babyseaGenerate(payload, context) {
   if (!isOwnKey) {
     try {
       reservedSlot = await reserveSlot(accountId);
-      const remaining = 5 - reservedSlot; // approximate, for logging only
+      const remaining = 20 - reservedSlot; // approximate, for logging only
       console.log(
         `[SeaForge BabySea] reserved genId=${reservedSlot}, remaining≈${remaining}`,
       );

@@ -1,0 +1,1767 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="SeaForge brings context-aware AI image generation to Jira, Confluence, and Rovo. Turn work in progress into visuals your team can use."
+    />
+    <meta name="theme-color" content="#f5f9ff" />
+    <title>SeaForge: Turn work context into visuals</title>
+    <link rel="icon" href="public/favicon.ico" sizes="any" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        color-scheme: light;
+        --ink: #102747;
+        --muted: #52657f;
+        --blue: #146de0;
+        --blue-dark: #0754be;
+        --sky: #e9f5ff;
+        --sky-strong: #cdeaff;
+        --lime: #ddf276;
+        --coral: #ff805c;
+        --paper: #f5f9ff;
+        --white: #fff;
+        --line: #d8e3ef;
+        --font-body: 'DM Sans', 'Avenir Next', sans-serif;
+        --font-display: 'Space Grotesk', 'Avenir Next', sans-serif;
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+        scroll-padding-top: 6rem;
+      }
+
+      body {
+        margin: 0;
+        color: var(--ink);
+        background: var(--paper);
+        font-family: var(--font-body);
+        font-size: 16px;
+        line-height: 1.6;
+      }
+
+      a {
+        color: inherit;
+      }
+
+      img {
+        display: block;
+        max-width: 100%;
+      }
+
+      .skip-link {
+        position: absolute;
+        z-index: 10;
+        top: 0.75rem;
+        left: 0.75rem;
+        padding: 0.65rem 1rem;
+        transform: translateY(-160%);
+        color: var(--white);
+        background: var(--ink);
+        border-radius: 0.35rem;
+      }
+
+      .skip-link:focus {
+        transform: translateY(0);
+      }
+
+      .wrap {
+        width: min(1160px, calc(100% - 48px));
+        margin-inline: auto;
+      }
+
+      .topbar {
+        position: sticky;
+        z-index: 5;
+        top: 0;
+        background: rgb(245 249 255 / 92%);
+        border-bottom: 1px solid rgb(216 227 239 / 80%);
+        backdrop-filter: blur(16px);
+      }
+
+      .nav {
+        display: flex;
+        min-height: 76px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.25rem;
+      }
+
+      .brand {
+        display: inline-flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 0.7rem;
+        font-family: var(--font-display);
+        font-size: 1.2rem;
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .brand img {
+        width: 40px;
+        height: 40px;
+        border-radius: 11px;
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: clamp(0.9rem, 2.2vw, 1.8rem);
+      }
+
+      .nav-links > a:not(.button) {
+        color: var(--muted);
+        font-size: 0.92rem;
+        font-weight: 600;
+        text-decoration: none;
+      }
+
+      .nav-links > a:not(.button):hover,
+      .text-link:hover {
+        color: var(--blue-dark);
+      }
+
+      .button {
+        display: inline-flex;
+        min-height: 48px;
+        align-items: center;
+        justify-content: center;
+        gap: 0.55rem;
+        padding: 0.7rem 1.15rem;
+        border: 1px solid transparent;
+        border-radius: 0.45rem;
+        font-size: 0.95rem;
+        font-weight: 700;
+        text-align: center;
+        text-decoration: none;
+        transition:
+          transform 160ms ease,
+          background-color 160ms ease,
+          box-shadow 160ms ease;
+      }
+
+      .button:hover {
+        transform: translateY(-2px);
+      }
+
+      .button-primary {
+        color: var(--white);
+        background: var(--blue);
+        box-shadow: 0 8px 20px rgb(20 109 224 / 18%);
+      }
+
+      .button-primary:hover {
+        background: var(--blue-dark);
+        box-shadow: 0 10px 24px rgb(20 109 224 / 24%);
+      }
+
+      .button-secondary {
+        color: var(--ink);
+        background: var(--white);
+        border-color: var(--line);
+      }
+
+      .button-secondary:hover {
+        background: var(--sky);
+      }
+
+      .hero {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(3.5rem, 8vw, 6.8rem) 0 4.5rem;
+        background-color: var(--sky);
+        background-image:
+          linear-gradient(rgb(20 109 224 / 4%) 1px, transparent 1px),
+          linear-gradient(90deg, rgb(20 109 224 / 4%) 1px, transparent 1px);
+        background-size: 34px 34px;
+      }
+
+      .hero::after {
+        position: absolute;
+        right: -9rem;
+        bottom: -17rem;
+        width: 36rem;
+        height: 36rem;
+        border: 1px solid rgb(20 109 224 / 15%);
+        border-radius: 50%;
+        box-shadow:
+          0 0 0 34px rgb(20 109 224 / 4%),
+          0 0 0 70px rgb(20 109 224 / 3%);
+        content: '';
+        pointer-events: none;
+      }
+
+      .hero-grid {
+        position: relative;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: 0.94fr 1.06fr;
+        align-items: center;
+        gap: clamp(2rem, 5vw, 4.5rem);
+      }
+
+      .eyebrow {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin: 0 0 1rem;
+        color: var(--blue-dark);
+        font-size: 0.78rem;
+        font-weight: 700;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+      }
+
+      .eyebrow-mark {
+        width: 9px;
+        height: 9px;
+        background: var(--coral);
+        border-radius: 50%;
+        box-shadow: 0 0 0 4px rgb(255 128 92 / 16%);
+      }
+
+      h1,
+      h2,
+      h3,
+      p {
+        margin-top: 0;
+      }
+
+      h1,
+      h2,
+      h3 {
+        font-family: var(--font-display);
+        line-height: 1.12;
+      }
+
+      h1 {
+        max-width: 650px;
+        margin-bottom: 1.3rem;
+        font-size: clamp(2.8rem, 6vw, 5rem);
+        font-weight: 700;
+      }
+
+      h1 span {
+        color: var(--blue);
+      }
+
+      .hero-copy > p:not(.eyebrow) {
+        max-width: 550px;
+        margin-bottom: 1.7rem;
+        color: #425b78;
+        font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+      }
+
+      .hero-actions {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.75rem;
+      }
+
+      .hero-note {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        margin: 1.2rem 0 0;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .hero-note-text {
+        font-weight: 500;
+      }
+
+      .hero-icons {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+      }
+
+      .hero-icons.legacy-icons {
+        display: none;
+      }
+
+      .hero-icon-item {
+        display: flex;
+        min-height: 40px;
+        align-items: center;
+        gap: 0.45rem;
+        padding: 0.4rem 0.65rem;
+        background: rgb(255 255 255 / 72%);
+        border: 1px solid rgb(16 39 71 / 8%);
+        border-radius: 0.4rem;
+        font-weight: 600;
+        color: var(--ink);
+      }
+
+      .hero-icon {
+        width: 20px;
+        height: 20px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .hero-art {
+        position: relative;
+        margin: 0;
+        transform: rotate(1.5deg);
+        animation: float-in 700ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+      }
+
+      .hero-art img {
+        width: 100%;
+        aspect-ratio: 1.72;
+        object-fit: cover;
+        border: 8px solid rgb(255 255 255 / 80%);
+        border-radius: 0.75rem;
+        box-shadow: 0 24px 60px rgb(20 64 112 / 20%);
+      }
+
+      .art-label {
+        position: absolute;
+        right: -1rem;
+        bottom: 1.1rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.7rem 0.9rem;
+        color: var(--ink);
+        background: var(--lime);
+        border: 3px solid var(--white);
+        border-radius: 0.45rem;
+        box-shadow: 0 8px 24px rgb(16 39 71 / 13%);
+        font-size: 0.88rem;
+        font-weight: 700;
+        transform: rotate(-2deg);
+      }
+
+      .art-label span {
+        display: grid;
+        width: 24px;
+        height: 24px;
+        place-items: center;
+        color: var(--white);
+        background: var(--blue);
+        border-radius: 50%;
+      }
+
+      .proof-strip {
+        border-bottom: 1px solid var(--line);
+        background: var(--white);
+      }
+
+      .proof-items {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+      }
+
+      .proof-item {
+        display: flex;
+        flex-direction: column;
+        min-height: 100px;
+        align-items: center;
+        justify-content: center;
+        gap: 0.25rem;
+        padding: 1.25rem 1rem;
+        border-right: 1px solid var(--line);
+        text-align: center;
+      }
+
+      .proof-item:first-child {
+        border-left: 1px solid var(--line);
+      }
+
+      .proof-item strong {
+        color: var(--blue-dark);
+        font-family: var(--font-display);
+        font-size: 2.2rem;
+        line-height: 1;
+      }
+
+      .proof-item span {
+        max-width: 160px;
+        color: var(--muted);
+        font-size: 0.83rem;
+        line-height: 1.35;
+        text-align: center;
+      }
+
+      .section {
+        padding: clamp(4rem, 8vw, 6.5rem) 0;
+      }
+
+      .section-heading {
+        display: grid;
+        grid-template-columns: 0.8fr 0.55fr;
+        align-items: center;
+        gap: 2rem;
+        margin-bottom: 2.5rem;
+      }
+
+      .section-heading > p {
+        align-self: center;
+      }
+
+      .surfaces .section-heading > div {
+        position: relative;
+        align-self: center;
+      }
+
+      .surfaces .section-heading .eyebrow {
+        position: absolute;
+        right: 0;
+        bottom: calc(100% + 0.75rem);
+        left: 0;
+      }
+
+      .section-heading h2 {
+        max-width: 660px;
+        margin-bottom: 0;
+        font-size: clamp(2.2rem, 4.3vw, 3.5rem);
+      }
+
+      .section-heading > p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+      }
+
+      .feature {
+        min-height: 230px;
+        padding: 1.5rem;
+        background: var(--white);
+        border: 1px solid var(--line);
+        border-radius: 0.55rem;
+        transition:
+          transform 180ms ease,
+          border-color 180ms ease,
+          box-shadow 180ms ease;
+      }
+
+      .feature:hover {
+        transform: translateY(-4px);
+        border-color: #a6c9ef;
+        box-shadow: 0 14px 34px rgb(16 39 71 / 7%);
+      }
+
+      .feature-icon {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        margin-bottom: 1.2rem;
+        place-items: center;
+        color: var(--blue-dark);
+        background: var(--sky);
+        border-radius: 0.35rem;
+        font-size: 1.25rem;
+        font-weight: 700;
+      }
+
+      .feature-icon img {
+        width: 22px;
+        height: 22px;
+        object-fit: contain;
+      }
+
+      .feature-icon-pair {
+        display: flex;
+        width: 76px;
+        padding: 0.45rem 0.5rem;
+        gap: 0.25rem;
+      }
+
+      .feature-icon-pair img {
+        width: 24px;
+        height: 24px;
+      }
+
+      .feature .feature-icon {
+        color: var(--blue-dark);
+        background: #e4efff;
+        border: 1px solid #c9dcf6;
+      }
+
+      .feature h3 {
+        margin-bottom: 0.6rem;
+        font-size: 1.18rem;
+      }
+
+      .feature p {
+        margin-bottom: 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .surfaces {
+        overflow: hidden;
+        background: #eaf6ff;
+      }
+
+      .surface-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 1.15rem;
+      }
+
+      .surface-grid.single {
+        grid-template-columns: 1fr;
+        max-width: 720px;
+      }
+
+      .surface {
+        overflow: hidden;
+        background: var(--white);
+        border: 1px solid #ccdfef;
+        border-radius: 0.55rem;
+      }
+
+      .surface img {
+        width: 100%;
+        height: auto;
+        object-fit: contain;
+        background: #dfeaf6;
+      }
+
+      .surface-heading {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        margin: 2.5rem 0 0.75rem;
+        font-size: 1.2rem;
+      }
+
+      .surface-heading:first-of-type {
+        margin-top: 0;
+      }
+
+      .surface-heading img {
+        width: 24px;
+        height: 24px;
+        border-radius: 5px;
+      }
+
+      .surface figcaption {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.85rem;
+        padding: 1.1rem 1.25rem 1.25rem;
+      }
+
+      .surface-tag {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: center;
+        gap: 0.3rem;
+        padding: 0.3rem 0.55rem;
+        color: var(--blue-dark);
+        background: var(--sky);
+        border-radius: 0.25rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        text-transform: uppercase;
+      }
+
+      .surface-tag img {
+        width: 16px;
+        height: 16px;
+        border-radius: 3px;
+      }
+
+      .surface figcaption p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+
+      .surface figcaption strong {
+        display: block;
+        margin-bottom: 0.2rem;
+        color: var(--ink);
+        font-size: 1rem;
+      }
+
+      .workflow {
+        display: grid;
+        grid-template-columns: 0.78fr 1.22fr;
+        gap: clamp(2.5rem, 7vw, 6rem);
+      }
+
+      .workflow-intro h2 {
+        margin-bottom: 1rem;
+        font-size: clamp(2.2rem, 4vw, 3.3rem);
+      }
+
+      .workflow-intro > p:last-child {
+        color: var(--muted);
+      }
+
+      .steps {
+        display: grid;
+        gap: 0;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .steps li {
+        display: grid;
+        grid-template-columns: 48px 1fr;
+        gap: 1rem;
+        padding: 0 0 1.5rem;
+      }
+
+      .steps li + li {
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--line);
+      }
+
+      .step-number {
+        display: grid;
+        width: 42px;
+        height: 42px;
+        place-items: center;
+        color: var(--white);
+        background: var(--blue);
+        border-radius: 50%;
+        font-family: var(--font-display);
+        font-weight: 700;
+      }
+
+      .steps h3 {
+        margin: 0.1rem 0 0.35rem;
+        font-size: 1.12rem;
+      }
+
+      .steps p {
+        margin: 0;
+        color: var(--muted);
+        font-size: 0.95rem;
+      }
+
+      .detail-band {
+        color: var(--white);
+        background: #102b4c;
+      }
+
+      .detail-band .section-heading > p {
+        color: #c1d1e4;
+      }
+
+      .detail-band .section-heading > div,
+      .detail-band .section-heading > p {
+        align-self: center;
+      }
+
+      .detail-band .eyebrow {
+        color: #aad5ff;
+      }
+
+      .model-layout {
+        display: grid;
+        grid-template-columns: 1fr 0.82fr;
+        gap: 2rem;
+      }
+
+      .model-group {
+        padding: 1.5rem;
+        background: rgb(255 255 255 / 5%);
+        border: 1px solid rgb(255 255 255 / 16%);
+        border-radius: 0.45rem;
+      }
+
+      .model-group h3 {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        margin-bottom: 1.1rem;
+        font-size: 1.15rem;
+      }
+
+      .model-provider-icon {
+        width: 30px;
+        height: 30px;
+        padding: 4px;
+        background: var(--white);
+        border-radius: 0.35rem;
+        object-fit: contain;
+      }
+
+      .model-group h3 span {
+        padding: 0.15rem 0.45rem;
+        color: var(--ink);
+        background: var(--lime);
+        border-radius: 0.2rem;
+        font-family: var(--font-body);
+        font-size: 0.7rem;
+      }
+
+      .model-list {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .model-list li {
+        padding: 0.45rem 0.65rem;
+        color: #e3eefb;
+        background: rgb(255 255 255 / 8%);
+        border: 1px solid rgb(255 255 255 / 12%);
+        border-radius: 0.3rem;
+        font-size: 0.84rem;
+      }
+
+      .ratio-line {
+        margin: 1.5rem 0 0;
+        color: #c1d1e4;
+        font-size: 0.92rem;
+      }
+
+      .ratio-line strong {
+        color: var(--white);
+      }
+
+      .guide {
+        background: var(--white);
+      }
+
+      .guide-layout {
+        display: grid;
+        grid-template-columns: 0.85fr 1.15fr;
+        gap: clamp(2.5rem, 7vw, 6rem);
+      }
+
+      .guide-intro h2 {
+        margin-bottom: 1rem;
+        font-size: clamp(2.2rem, 4vw, 3.25rem);
+      }
+
+      .guide-intro > p:not(.eyebrow) {
+        margin-bottom: 1.5rem;
+        color: var(--muted);
+      }
+
+      .guide-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 0.75rem 1.2rem;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .guide-list li {
+        position: relative;
+        padding: 0.75rem 0 0.75rem 1.25rem;
+        border-bottom: 1px solid var(--line);
+        font-size: 0.93rem;
+        font-weight: 600;
+      }
+
+      .guide-list li::before {
+        position: absolute;
+        top: 1.25rem;
+        left: 0;
+        width: 7px;
+        height: 7px;
+        background: var(--coral);
+        border-radius: 50%;
+        content: '';
+      }
+
+      .faq {
+        max-width: 720px;
+        margin-inline: auto;
+      }
+
+      .faq-heading {
+        margin-bottom: 2rem;
+        text-align: center;
+      }
+
+      .faq-heading h2 {
+        margin-bottom: 0.5rem;
+        font-size: clamp(2rem, 3.5vw, 2.8rem);
+      }
+
+      .faq-heading p {
+        color: var(--muted);
+      }
+
+      .faq details {
+        border-bottom: 1px solid var(--line);
+      }
+
+      .faq details:first-of-type {
+        border-top: 1px solid var(--line);
+      }
+
+      .faq summary {
+        position: relative;
+        padding: 1rem 2.2rem 1rem 0;
+        font-weight: 700;
+        cursor: pointer;
+        list-style: none;
+      }
+
+      .faq summary::-webkit-details-marker {
+        display: none;
+      }
+
+      .faq summary::after {
+        position: absolute;
+        top: 0.75rem;
+        right: 0.25rem;
+        color: var(--blue);
+        content: '+';
+        font-size: 1.4rem;
+      }
+
+      .faq details[open] summary::after {
+        content: '-';
+      }
+
+      .faq details p {
+        max-width: 670px;
+        margin: 0 0 1rem;
+        color: var(--muted);
+      }
+
+      .faq a,
+      .text-link {
+        color: var(--blue-dark);
+        font-weight: 700;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+      }
+
+      .closing {
+        padding: clamp(3.5rem, 7vw, 5.5rem) 0;
+        background-color: var(--sky-strong);
+        background-image: radial-gradient(
+          rgb(20 109 224 / 16%) 1px,
+          transparent 1px
+        );
+        background-size: 18px 18px;
+      }
+
+      .closing-inner {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 2rem;
+        padding: clamp(1.5rem, 4vw, 3rem);
+        background: var(--white);
+        border: 1px solid #b4d6f4;
+        border-radius: 0.55rem;
+      }
+
+      .closing h2 {
+        margin-bottom: 0.55rem;
+        font-size: clamp(1.8rem, 3.5vw, 2.65rem);
+      }
+
+      .closing p {
+        margin: 0;
+        color: var(--muted);
+      }
+
+      .closing-actions {
+        display: flex;
+        flex: 0 0 auto;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+      }
+
+      .closing-actions .button img {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .hero-actions .button-primary img,
+      .closing-actions .button-primary img {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+        filter: brightness(0) invert(1);
+      }
+
+      .hero-actions .button-youtube,
+      .closing-actions .button-youtube {
+        color: var(--white);
+        background: #ff0033;
+        border-color: #ff0033;
+      }
+
+      .hero-actions .button-youtube img,
+      .closing-actions .button-youtube img {
+        width: 18px;
+        height: 18px;
+        object-fit: contain;
+        filter: brightness(0) invert(1);
+      }
+
+      .hero-actions .button-youtube:hover,
+      .closing-actions .button-youtube:hover {
+        color: var(--white);
+        background: #e6002e;
+        border-color: #e6002e;
+      }
+
+      footer {
+        padding: 2rem 0;
+        background: var(--paper);
+      }
+
+      .footer-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+      }
+
+      .footer-brand {
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        font-family: var(--font-display);
+        font-weight: 700;
+        text-decoration: none;
+      }
+
+      .footer-brand img {
+        width: 32px;
+        height: 32px;
+        border-radius: 9px;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1.1rem;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+
+      .footer-links a {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        text-decoration: none;
+      }
+
+      .footer-links a:hover {
+        color: var(--blue-dark);
+      }
+
+      .footer-links svg,
+      .footer-links img {
+        width: 16px;
+        height: 16px;
+        object-fit: contain;
+        flex-shrink: 0;
+      }
+
+      .copyright {
+        margin: 0.8rem 0 0;
+        color: var(--muted);
+        font-size: 0.8rem;
+      }
+
+      @keyframes float-in {
+        from {
+          opacity: 0;
+          transform: translateY(18px) rotate(1.5deg);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0) rotate(1.5deg);
+        }
+      }
+
+      @media (max-width: 850px) {
+        .hero-grid {
+          grid-template-columns: 1fr;
+          gap: 2.5rem;
+        }
+
+        .hero-copy {
+          max-width: 700px;
+        }
+
+        .hero-art {
+          width: min(680px, 92%);
+          margin-inline: auto;
+        }
+
+        .section-heading,
+        .workflow,
+        .guide-layout {
+          grid-template-columns: 1fr;
+          gap: 1.25rem;
+        }
+
+        .section-heading {
+          align-items: start;
+        }
+
+        .section-heading > div,
+        .section-heading > p {
+          align-self: start;
+        }
+
+        .detail-band .section-heading > div,
+        .detail-band .section-heading > p {
+          align-self: start;
+        }
+
+        .surfaces .section-heading > div {
+          position: static;
+        }
+
+        .surfaces .section-heading .eyebrow {
+          position: static;
+        }
+
+        .workflow-intro,
+        .guide-intro {
+          max-width: 660px;
+        }
+      }
+
+      @media (max-width: 620px) {
+        .wrap {
+          width: min(100% - 32px, 520px);
+        }
+
+        .nav {
+          min-height: 66px;
+          flex-wrap: wrap;
+          padding-block: 0.6rem;
+        }
+
+        .brand {
+          font-size: 1.05rem;
+        }
+
+        .brand img {
+          width: 34px;
+          height: 34px;
+        }
+
+        .nav-links {
+          width: 100%;
+          justify-content: space-between;
+          gap: 0.45rem;
+          padding-bottom: 0.2rem;
+        }
+
+        .nav-links > a:not(.button) {
+          font-size: 0.78rem;
+        }
+
+        .nav-links .button {
+          min-height: 38px;
+          padding: 0.45rem 0.65rem;
+          font-size: 0.8rem;
+        }
+
+        .hero {
+          padding-top: 3rem;
+          padding-bottom: 3.2rem;
+        }
+
+        h1 {
+          font-size: clamp(2.65rem, 13vw, 4rem);
+        }
+
+        .hero-art {
+          width: calc(100% - 8px);
+        }
+
+        .hero-icons {
+          gap: 0.4rem;
+        }
+
+        .hero-icon-item {
+          min-height: 36px;
+          padding: 0.35rem 0.5rem;
+          font-size: 0.8rem;
+        }
+
+        .hero-art img {
+          border-width: 5px;
+        }
+
+        .art-label {
+          right: -0.5rem;
+          bottom: 0.6rem;
+          padding: 0.5rem 0.65rem;
+          font-size: 0.75rem;
+        }
+
+        .proof-items {
+          grid-template-columns: repeat(2, 1fr);
+        }
+
+        .proof-item {
+          min-height: 82px;
+          justify-content: flex-start;
+          padding-inline: 0.8rem;
+          border-bottom: 1px solid var(--line);
+        }
+
+        .proof-item:nth-child(odd) {
+          border-left: 1px solid var(--line);
+        }
+
+        .proof-item:nth-child(even) {
+          border-right: 1px solid var(--line);
+        }
+
+        .proof-item strong {
+          font-size: 1.6rem;
+        }
+
+        .proof-item span {
+          font-size: 0.75rem;
+        }
+
+        .feature-grid,
+        .surface-grid,
+        .model-layout {
+          grid-template-columns: 1fr;
+        }
+
+        .feature {
+          min-height: 0;
+        }
+
+        .guide-list {
+          grid-template-columns: 1fr;
+        }
+
+        .closing-inner,
+        .footer-row {
+          align-items: flex-start;
+          flex-direction: column;
+        }
+
+        .closing-actions {
+          width: 100%;
+        }
+
+        .closing-actions .button {
+          flex: 1 1 auto;
+        }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *,
+        *::before,
+        *::after {
+          scroll-behavior: auto !important;
+          animation-duration: 0.01ms !important;
+          animation-iteration-count: 1 !important;
+          transition-duration: 0.01ms !important;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+    <header class="topbar">
+      <nav class="nav wrap" aria-label="Main navigation">
+        <a class="brand" href="#top" aria-label="SeaForge home">
+          <img src="public/icon.png" alt="" />
+          <span>SeaForge</span>
+        </a>
+        <div class="nav-links">
+          <a href="#features">Features</a>
+          <a href="#workflow">How it works</a>
+          <a href="#guide">Guide</a>
+          <a
+            class="button button-primary"
+            href="https://developer.atlassian.com/console/install/dd458d0d-44ec-4274-9e40-0e52a41d55a1?signature=AYABeEWQrhrWdWHptA8CDpa6ircAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBkN6DW5gvP9g5Xn6h%2BYTuwAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDGwg3f7Yjc0UD%2BL72QIBEIA7qOw11fcsonRm6Aq%2B%2F%2FNc5nu7NJAIh7zXvNQJSd%2B0abeFERUUdPc1IQGApwPIxDc8Ib7Av9qOhMZK%2FaIAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH%2FWH0TDpSShd7xb7eWFVJTAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMKNClUxaB0s8oKAXUAgEQgDudrKaupHBYBsvlaCjyyQxOZrqF6TWxpaGXTPxLpG26K6%2FW2Ff2%2FNrFDuA28%2FY9FKx9Ui3kYtRy3ukGvgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAd2yy1PkTl%2BCCsllR6srJcYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxBd9cuad4BoTXyXwECARCAO%2Bu%2FoAQAN92wl8aLeNXu7CA833KAKz%2B7kd2wocN39Sf%2BZP2wE6iW2tkxEIqH6v%2ByezHRGCh%2BE3MGtVOoAgAAAAAMAAAQAAAAAAAAAAAAAAAAAM2XD5lU90BP%2BKagS8rzPLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJzBQO2Q9aTdxdN349ChadBJlzq1H1GF7pYAonhDzQQFrINGnWSCOIyIt89jYZsLN8it4JlF%2FbktVIMpKFQ0cHixuE%3D&product=confluence&product=jira"
+            target="_blank"
+            rel="noreferrer"
+          >
+            <img src="public/icons/atlassian.svg" alt="" style="width:18px;height:18px;filter:brightness(0) invert(1)"> Install SeaForge
+          </a>
+        </div>
+      </nav>
+    </header>
+
+    <main id="main">
+      <section class="hero" id="top">
+        <div class="hero-grid wrap">
+          <div class="hero-copy">
+            <p class="eyebrow">
+              <span class="eyebrow-mark"></span> AI image generation for
+              Atlassian
+            </p>
+            <h1>SeaForge turns work context into <span>visuals.</span></h1>
+            <p>
+              Bring a Jira issue or Confluence page into Rovo. SeaForge reads
+              the context, shapes a visual direction with you, and creates an
+              image ready for your team.
+            </p>
+            <div class="hero-actions">
+              <a
+                class="button button-primary"
+                href="https://developer.atlassian.com/console/install/dd458d0d-44ec-4274-9e40-0e52a41d55a1?signature=AYABeEWQrhrWdWHptA8CDpa6ircAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBkN6DW5gvP9g5Xn6h%2BYTuwAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDGwg3f7Yjc0UD%2BL72QIBEIA7qOw11fcsonRm6Aq%2B%2F%2FNc5nu7NJAIh7zXvNQJSd%2B0abeFERUUdPc1IQGApwPIxDc8Ib7Av9qOhMZK%2FaIAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH%2FWH0TDpSShd7xb7eWFVJTAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMKNClUxaB0s8oKAXUAgEQgDudrKaupHBYBsvlaCjyyQxOZrqF6TWxpaGXTPxLpG26K6%2FW2Ff2%2FNrFDuA28%2FY9FKx9Ui3kYtRy3ukGvgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAd2yy1PkTl%2BCCsllR6srJcYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxBd9cuad4BoTXyXwECARCAO%2Bu%2FoAQAN92wl8aLeNXu7CA833KAKz%2B7kd2wocN39Sf%2BZP2wE6iW2tkxEIqH6v%2ByezHRGCh%2BE3MGtVOoAgAAAAAMAAAQAAAAAAAAAAAAAAAAAM2XD5lU90BP%2BKagS8rzPLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJzBQO2Q9aTdxdN349ChadBJlzq1H1GF7pYAonhDzQQFrINGnWSCOIyIt89jYZsLN8it4JlF%2FbktVIMpKFQ0cHixuE%3D&product=confluence&product=jira"
+                target="_blank"
+                rel="noreferrer"
+              >
+                <img src="public/icons/atlassian.svg" alt="" /> Install SeaForge
+              </a>
+              <a
+                class="button button-youtube"
+                href="https://youtu.be/PCtJoLdMUg8"
+                target="_blank"
+                rel="noreferrer"
+                ><img src="public/icons/youtube.svg" alt="" /> Watch the demo</a
+              >
+            </div>
+            <div class="hero-note">
+              <span class="hero-note-text">Built on Atlassian Forge</span>
+              <div class="hero-icons">
+                <span class="hero-icon-item"><svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 250 250" fill="none"><path d="M224.691 182.055L132.555 224.728L107.5 212.709L123.682 205.209L85.4273 187.491L70.1818 194.8L43.6182 182.055L132.555 139.373L224.691 182.055Z" fill="#FCA700"/><path d="M224.691 89.4361L132.555 132.1L43.6182 89.4361L118.727 53.3906L166.336 76.2361L181.273 69.3179L224.691 89.4361Z" fill="#1868DB"/><path d="M43.6091 135.747L132.545 178.42L224.691 135.747L132.545 93.0742L43.6091 135.747Z" fill="#82B536"/></svg> Forge</span>
+                <span class="hero-icon-item"><svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none"><g transform="translate(-162 -278)"><path d="M162 302C162 288.745 172.745 278 186 278H234C247.255 278 258 288.745 258 302V350C258 363.255 247.255 374 234 374H186C172.745 374 162 363.255 162 350V302Z" fill="#1868DB"/><g clip-path="url(#hj)"><path d="M197.895 340.094H192.486C184.328 340.094 178.475 335.097 178.475 327.78H207.561C209.068 327.78 210.044 328.85 210.044 330.367V359.636C202.772 359.636 197.895 353.746 197.895 345.537V340.094ZM212.261 325.549H206.851C198.693 325.549 192.841 320.641 192.841 313.324H221.926C223.434 313.324 224.498 314.306 224.498 315.823V345.091C217.226 345.091 212.261 339.201 212.261 330.992V325.549ZM226.715 311.093H221.305C213.147 311.093 207.295 306.096 207.295 298.779H236.38C237.888 298.779 238.863 299.85 238.863 301.278V330.546C231.592 330.546 226.715 324.657 226.715 316.447V311.093Z" fill="white"/></g></g><defs><clipPath id="hj"><rect width="60.39" height="60.86" fill="white" transform="translate(178.475 298.78)"/></clipPath></defs></svg> Jira</span>
+                <span class="hero-icon-item"><svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" fill="none"><g transform="translate(-162 -906)"><path d="M162 930C162 916.745 172.745 906 186 906H234C247.255 906 258 916.745 258 930V978C258 991.255 247.255 1002 234 1002H186C172.745 1002 162 991.255 162 978V930Z" fill="#1868DB"/><g clip-path="url(#hc)"><path d="M231.479 963.06C216.666 955.897 212.338 954.827 206.097 954.827C198.773 954.827 192.532 957.873 186.956 966.436L186.04 967.835C185.291 968.988 185.125 969.4 185.125 969.894C185.125 970.388 185.375 970.799 186.29 971.376L195.694 977.221C196.193 977.55 196.61 977.715 197.026 977.715C197.525 977.715 197.858 977.468 198.357 976.727L199.855 974.422C202.185 970.882 204.266 969.729 206.929 969.729C209.259 969.729 212.005 970.388 215.417 972.034L225.238 976.645C226.236 977.139 227.318 976.892 227.817 975.739L232.478 965.53C232.977 964.377 232.644 963.636 231.479 963.06ZM188.287 945.03C203.101 952.193 207.428 953.263 213.67 953.263C220.993 953.263 227.235 950.217 232.811 941.654L233.726 940.255C234.475 939.102 234.642 938.69 234.642 938.196C234.642 937.702 234.392 937.291 233.476 936.714L224.072 930.869C223.573 930.54 223.157 930.375 222.741 930.375C222.242 930.375 221.909 930.622 221.409 931.363L219.911 933.668C217.581 937.208 215.501 938.361 212.838 938.361C210.507 938.361 207.761 937.702 204.349 936.056L194.529 931.445C193.53 930.951 192.448 931.198 191.949 932.351L187.289 942.56C186.789 943.713 187.122 944.454 188.287 945.03Z" fill="white"/></g></g><defs><clipPath id="hc"><rect width="49.52" height="47.34" fill="white" transform="translate(185.125 930.375)"/></clipPath></defs></svg> Confluence</span>
+                <span class="hero-icon-item"><svg class="hero-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 110 110" fill="none"><g transform="translate(-162 -2571)"><path d="M213.774 2642.83L180.804 2661.86L174.238 2658.07C170.381 2655.85 167.994 2651.72 167.994 2647.28V2604.76C167.994 2600.3 170.367 2596.19 174.235 2593.97L201.934 2577.99C201.873 2578.16 201.814 2578.34 201.759 2578.51C201.246 2580.1 200.974 2581.78 200.974 2583.5V2626.02C200.974 2631.86 204.085 2637.25 209.156 2640.16L213.774 2642.83Z" fill="#1868DB"/><path d="M213.774 2642.83L180.804 2661.86L211.086 2679.33C214.874 2681.52 219.535 2681.56 223.353 2679.45C223.422 2679.4 223.496 2679.35 223.574 2679.3C226.295 2677.73 228.284 2675.22 229.22 2672.31C229.601 2671.11 229.802 2669.84 229.802 2668.54V2652.07L213.774 2642.83Z" fill="#6A9A23"/><path d="M260.438 2593.93L253.374 2589.85L220.405 2608.89L225.521 2611.84C230.592 2614.75 233.702 2620.14 233.702 2625.98V2668.5C233.702 2670.22 233.429 2671.9 232.915 2673.5C232.86 2673.67 232.802 2673.84 232.741 2674.01L260.441 2658.03C264.309 2655.81 266.681 2651.7 266.681 2647.24V2604.72C266.681 2600.28 264.294 2596.15 260.438 2593.93Z" fill="#AF59E0"/><path d="M220.394 2608.89L204.862 2599.93V2583.46C204.862 2582.16 205.063 2580.89 205.443 2579.69C206.377 2576.79 208.364 2574.27 211.082 2572.7L211.09 2572.7C211.168 2572.65 211.242 2572.61 211.311 2572.55C215.13 2570.45 219.791 2570.48 223.578 2572.67L253.364 2589.85L220.394 2608.89Z" fill="#FCA700"/></g></svg> Rovo</span>
+              </div>
+            </div>
+          </div>
+          <figure class="hero-art">
+            <img
+              src="public/card.png"
+              alt="SeaForge's bright blue octopus mascot surrounded by image, video, security, and analytics symbols"
+              fetchpriority="high"
+            />
+            <figcaption class="art-label">
+              <span aria-hidden="true">&#10003;</span> Context in. Visuals out.
+            </figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <section class="proof-strip" aria-label="SeaForge at a glance">
+        <div class="proof-items wrap">
+          <div class="proof-item">
+            <strong>20</strong><span>free generations per Atlassian user</span>
+          </div>
+          <div class="proof-item">
+            <strong>8</strong><span>models across two providers</span>
+          </div>
+          <div class="proof-item">
+            <strong>6</strong><span>aspect ratios for different formats</span>
+          </div>
+          <div class="proof-item">
+            <strong>10</strong><span>tools available through MCP</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="features">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-mark"></span> More than a prompt box
+            </p>
+            <h2>From the work itself to a visual your team can use.</h2>
+          </div>
+          <p>
+            SeaForge connects the context, creative choices, and image
+            generation in one Rovo conversation, right where your team already
+            works.
+          </p>
+        </div>
+        <div class="feature-grid">
+          <article class="feature">
+            <div class="feature-icon feature-icon-pair" aria-hidden="true"><img src="public/icons/jira.svg" alt="" /><img src="public/icons/confluence.svg" alt="" /></div>
+            <h3>Grounded in your work</h3>
+            <p>
+              Read attached Jira issues and Confluence pages, including their
+              descriptions, labels, and visual direction.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 110 110" fill="none"><g transform="translate(-162 -2571)"><path d="M213.774 2642.83L180.804 2661.86L174.238 2658.07C170.381 2655.85 167.994 2651.72 167.994 2647.28V2604.76C167.994 2600.3 170.367 2596.19 174.235 2593.97L201.934 2577.99C201.873 2578.16 201.814 2578.34 201.759 2578.51C201.246 2580.1 200.974 2581.78 200.974 2583.5V2626.02C200.974 2631.86 204.085 2637.25 209.156 2640.16L213.774 2642.83Z" fill="#1868DB"/><path d="M213.774 2642.83L180.804 2661.86L211.086 2679.33C214.874 2681.52 219.535 2681.56 223.353 2679.45C223.422 2679.4 223.496 2679.35 223.574 2679.3C226.295 2677.73 228.284 2675.22 229.22 2672.31C229.601 2671.11 229.802 2669.84 229.802 2668.54V2652.07L213.774 2642.83Z" fill="#6A9A23"/><path d="M260.438 2593.93L253.374 2589.85L220.405 2608.89L225.521 2611.84C230.592 2614.75 233.702 2620.14 233.702 2625.98V2668.5C233.702 2670.22 233.429 2671.9 232.915 2673.5C232.86 2673.67 232.802 2673.84 232.741 2674.01L260.441 2658.03C264.309 2655.81 266.681 2651.7 266.681 2647.24V2604.72C266.681 2600.28 264.294 2596.15 260.438 2593.93Z" fill="#AF59E0"/><path d="M220.394 2608.89L204.862 2599.93V2583.46C204.862 2582.16 205.063 2580.89 205.443 2579.69C206.377 2576.79 208.364 2574.27 211.082 2572.7L211.09 2572.7C211.168 2572.65 211.242 2572.61 211.311 2572.55C215.13 2570.45 219.791 2570.48 223.578 2572.67L253.364 2589.85L220.394 2608.89Z" fill="#FCA700"/></g></svg></div>
+            <h3>A creative partner in Rovo</h3>
+            <p>
+              Get a considered model, format, and prompt recommendation. Review
+              it, ask for changes, then confirm to generate.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon feature-icon-pair" aria-hidden="true"><img src="public/icons/runway.svg" alt="" /><img src="public/icons/babysea.png" alt="" /></div>
+            <h3>Two provider options</h3>
+            <p>
+              Use the Runway free tier or connect your own Runway or BabySea API
+              key for unlimited generations.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon feature-icon-pair" aria-hidden="true"><img src="public/icons/jira.svg" alt="" /><img src="public/icons/confluence.svg" alt="" /></div>
+            <h3>Jira and Confluence controls</h3>
+            <p>
+              Manage your API key and shared generation quota from a Jira issue
+              panel or the Confluence dashboard.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true"><img src="public/icons/atlassian.svg" alt="" /></div>
+            <h3>Assets with provenance</h3>
+            <p>
+              Record generation details in Teamwork Graph, so teams can discover
+              who made an image and which work informed it.
+            </p>
+          </article>
+          <article class="feature">
+            <div class="feature-icon" aria-hidden="true"><img src="public/icons/github.svg" alt="" /></div>
+            <h3>Ready for external agents</h3>
+            <p>
+              Expose SeaForge's ten tools through Forge MCP for compatible
+              agents such as GitHub Copilot, Claude, and Cursor.
+            </p>
+          </article>
+        </div>
+      </section>
+
+      <section class="section surfaces" aria-labelledby="surfaces-title">
+        <div class="wrap">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">
+                <span class="eyebrow-mark"></span> Across your workspace
+              </p>
+              <h2 id="surfaces-title">
+                See SeaForge in action.
+              </h2>
+            </div>
+            <p>
+              Every screenshot from a real Atlassian workspace; Jira,
+              Confluence, Rovo, and Teamwork Graph.
+            </p>
+          </div>
+
+          <h3 class="surface-heading"><img src="public/icons/jira.svg" alt=""> Jira + <img src="public/icons/rovo.svg" alt=""> Rovo</h3>
+          <div class="surface-grid">
+            <figure class="surface">
+              <img src="public/jira-1.png" alt="SeaForge agent in Rovo Chat" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/jira.svg" alt=""> Jira</span>
+                <p><strong>Choose SeaForge Agent</strong> Open Rovo Chat and select SeaForge from the agent list to start.</p>
+              </figcaption>
+            </figure>
+            <figure class="surface">
+              <img src="public/jira-2.png" alt="SeaForge panel showing API key and quota" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/jira.svg" alt=""> Jira</span>
+                <p><strong>API Key &amp; Quota Panel</strong> See your free quota (20/20) and add a Runway or BabySea key for unlimited.</p>
+              </figcaption>
+            </figure>
+            <figure class="surface">
+              <img src="public/jira-3.png" alt="Attaching Jira issue context to SeaForge" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/jira.svg" alt=""> Jira</span>
+                <p><strong>Attach Work Context</strong> Add your Jira issue to the conversation so SeaForge reads the full brief.</p>
+              </figcaption>
+            </figure>
+            <figure class="surface">
+              <img src="public/jira-4.png" alt="SeaForge analyzing context and generating image" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/rovo.svg" alt=""> Rovo</span>
+                <p><strong>Context-Aware Generation</strong> The agent picks a model, ratio, and prompt from context, then waits for you.</p>
+              </figcaption>
+            </figure>
+            <figure class="surface">
+              <img src="public/jira-5-a.png" alt="Generated image displayed in Rovo Chat" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/rovo.svg" alt=""> Rovo</span>
+                <p><strong>Image Delivered</strong> Your generated image appears inline in Rovo Chat. Save and attach to Jira.</p>
+              </figcaption>
+            </figure>
+            <figure class="surface">
+              <img src="public/jira-5-b.png" alt="Second generated image with themed variant" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/rovo.svg" alt=""> Rovo</span>
+                <p><strong>Themed Variants</strong> Upload a reference image like your app icon and SeaForge applies the theme.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <h3 class="surface-heading"><img src="public/icons/confluence.svg" alt=""> Confluence + <img src="public/icons/rovo.svg" alt=""> Rovo</h3>
+          <div class="surface-grid">
+            <figure class="surface">
+              <img src="public/confluence-1.png" alt="SeaForge agent in Rovo Chat from Confluence" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/confluence.svg" alt=""> Confluence</span>
+                <p><strong>Choose SeaForge Agent</strong> Open Rovo Chat from Confluence and select SeaForge to begin generating.</p>
+              </figcaption>
+            </figure>
+            <figure class="surface">
+              <img src="public/confluence-2.png" alt="Uploading a file for context in Rovo Chat" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/confluence.svg" alt=""> Confluence</span>
+                <p><strong>Upload File for Context</strong> Attach a page or upload a reference file. SeaForge reads content for prompts.</p>
+              </figcaption>
+            </figure>
+            <figure class="surface">
+              <img src="public/confluence-3.png" alt="Generated image displayed in Rovo Chat from Confluence" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/rovo.svg" alt=""> Rovo</span>
+                <p><strong>Image Delivered</strong> Your generated image appears inline in Rovo Chat. Save and insert into pages.</p>
+              </figcaption>
+            </figure>
+            <figure class="surface">
+              <img src="public/confluence-4.png" alt="SeaForge Dashboard in Confluence" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/confluence.svg" alt=""> Confluence</span>
+                <p><strong>Confluence Dashboard</strong> Same quota counter and API key setup as Jira, shared across your whole site.</p>
+              </figcaption>
+            </figure>
+          </div>
+
+          <h3 class="surface-heading"><img src="public/icons/atlassian.svg" alt=""> Teamwork Graph</h3>
+          <div class="surface-grid single">
+            <figure class="surface">
+              <img src="public/team-work-graph.png" alt="SeaForge Teamwork Graph connector showing indexed objects" loading="lazy" />
+              <figcaption>
+                <span class="surface-tag"><img src="public/icons/atlassian.svg" alt=""> Teamwork Graph</span>
+                <p><strong>Full Provenance</strong> Every generation is indexed with model, prompt, creator, and source issue.</p>
+              </figcaption>
+            </figure>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="workflow">
+        <div class="workflow">
+          <div class="workflow-intro">
+            <p class="eyebrow">
+              <span class="eyebrow-mark"></span> A clear path from brief to
+              image
+            </p>
+            <h2>Context first. Your approval always.</h2>
+            <p>
+              SeaForge doesn’t jump straight from a prompt to a generation. It
+              brings the work into the creative process and lets you shape the
+              result.
+            </p>
+          </div>
+          <ol class="steps">
+            <li>
+              <span class="step-number">1</span>
+              <div>
+                <h3>Attach your work</h3>
+                <p>
+                  Add a Jira issue or Confluence page in Rovo Chat so SeaForge
+                  can read the full context.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="step-number">2</span>
+              <div>
+                <h3>Review a visual direction</h3>
+                <p>
+                  SeaForge recommends a model, aspect ratio, and detailed prompt
+                  based on your brief.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="step-number">3</span>
+              <div>
+                <h3>Adjust or confirm</h3>
+                <p>
+                  Ask for a different style or format. Generation starts only
+                  after you confirm.
+                </p>
+              </div>
+            </li>
+            <li>
+              <span class="step-number">4</span>
+              <div>
+                <h3>Use it in your project</h3>
+                <p>
+                  Review the result in chat, then save it, attach it to Jira, or
+                  insert it into a Confluence page.
+                </p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="section detail-band" id="models">
+        <div class="wrap">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">
+                <span class="eyebrow-mark"></span> Your creative toolkit
+              </p>
+              <h2>Eight models. The right shape for the job.</h2>
+            </div>
+            <p>
+              SeaForge routes to your active provider and recommends a model and
+              format from the work context.
+            </p>
+          </div>
+          <div class="model-layout">
+            <div class="model-group">
+              <h3><img class="model-provider-icon" src="public/icons/runway.svg" alt="" /> Runway <span>6 models</span></h3>
+              <ul class="model-list">
+                <li>Nano Banana 3</li>
+                <li>Nano Banana 2.1</li>
+                <li>GPT Image 2.6 Sunburst</li>
+                <li>GPT Image 2.5 Flare</li>
+                <li>Runway Gen 4 Image</li>
+                <li>Runway Gen 4 Image Turbo</li>
+              </ul>
+            </div>
+            <div class="model-group">
+              <h3><img class="model-provider-icon" src="public/icons/babysea.png" alt="" /> BabySea <span>2 models</span></h3>
+              <ul class="model-list">
+                <li>Runway Gen 4 Image</li>
+                <li>Runway Gen 4 Image Turbo</li>
+              </ul>
+            </div>
+          </div>
+          <p class="ratio-line">
+            <strong>Aspect ratios:</strong> 1:1, 16:9, 9:16, 4:3, 3:4, and
+            21:9. SeaForge picks the best fit from your work context.
+          </p>
+        </div>
+      </section>
+
+      <section class="section guide" id="guide">
+        <div class="guide-layout wrap">
+          <div class="guide-intro">
+            <p class="eyebrow">
+              <span class="eyebrow-mark"></span> Getting started
+            </p>
+            <h2>Installed in a few steps. Ready for your next brief.</h2>
+            <p>
+              SeaForge is an Atlassian Forge app. An Atlassian admin can install
+              it from the installation app; your team can start with the included free
+              tier.
+            </p>
+            <a
+              class="button button-primary"
+              href="https://gitlab.com/ariesrandy-labs3/seaforge/-/blob/main/GUIDE.md"
+              target="_blank"
+              rel="noreferrer"
+              >Open the full guide
+              <span aria-hidden="true">&rarr;</span></a
+            >
+          </div>
+          <div>
+            <ol class="steps">
+              <li>
+                <span class="step-number">1</span>
+                <div>
+                  <h3>Install SeaForge</h3>
+                  <p>
+                    Visit the Atlassian installation app and select Get app.
+                    Installation requires an Atlassian admin.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="step-number">2</span>
+                <div>
+                  <h3>Open SeaForge in Rovo</h3>
+                  <p>
+                    Start Rovo Chat, choose SeaForge, and attach the issue or
+                    page you want to use as context.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="step-number">3</span>
+                <div>
+                  <h3>Generate your first image</h3>
+                  <p>
+                    Review SeaForge's recommendation and reply “confirm” when
+                    you’re ready to generate.
+                  </p>
+                </div>
+              </li>
+              <li>
+                <span class="step-number">4</span>
+                <div>
+                  <h3>Add a key when you need more</h3>
+                  <p>
+                    Use the Jira panel or Confluence dashboard to add a Runway
+                    or BabySea key for unlimited generations.
+                  </p>
+                </div>
+              </li>
+            </ol>
+          </div>
+        </div>
+      </section>
+
+      <section class="section wrap" id="faq">
+        <div class="faq" aria-label="Frequently asked questions">
+          <div class="faq-heading">
+            <p class="eyebrow"><span class="eyebrow-mark"></span> Common questions</p>
+            <h2>Frequently Asked Questions</h2>
+            <p>Everything you need to know about SeaForge.</p>
+          </div>
+          <details>
+            <summary>How many generations are included?</summary>
+            <p>
+              Each Atlassian user gets 20 free generations shared across
+              Jira and Confluence. Connect your own Runway or BabySea key
+              for unlimited use.
+            </p>
+          </details>
+          <details>
+            <summary>Does SeaForge know which issue or page I'm viewing?</summary>
+            <p>
+              Attach the issue or page to your Rovo conversation with the
+              plus button, or mention its key or page title. SeaForge reads
+              attached context before making a recommendation.
+            </p>
+          </details>
+          <details>
+            <summary>Where are generated images stored?</summary>
+            <p>
+              SeaForge doesn't store generated images. They're served by the
+              image provider; images you attach or insert are stored by
+              Atlassian.
+            </p>
+          </details>
+          <details>
+            <summary>Which API key providers are supported?</summary>
+            <p>
+              Runway keys start with <code>key_</code> and BabySea keys
+              start with <code>bye_</code>. SeaForge auto-detects the
+              provider from the prefix&mdash;no dropdown needed.
+            </p>
+          </details>
+          <details>
+            <summary>What if a generation is slow or times out?</summary>
+            <p>
+              Forge functions have a 55-second timeout. Nano Banana 3
+              (Google) completes in 10&ndash;20 seconds. GPT Image models
+              take 15&ndash;30 seconds. If a model is too slow, try a
+              faster one.
+            </p>
+          </details>
+          <details>
+            <summary>Is my API key safe?</summary>
+            <p>
+              Keys are encrypted via Forge KVS
+              (<code>kvs.setSecret</code>), never logged, and never returned
+              to the frontend. Only a boolean status is exposed to the UI.
+            </p>
+          </details>
+        </div>
+      </section>
+
+      <section class="closing">
+        <div class="closing-inner wrap">
+          <div>
+            <p class="eyebrow">
+              <span class="eyebrow-mark"></span> Bring the brief. Make it
+              visual.
+            </p>
+            <h2>Let your work spark the next image.</h2>
+            <p>
+              Bring SeaForge into your Atlassian workspace and start with 20
+              free generations.
+            </p>
+          </div>
+          <div class="closing-actions">
+            <a
+              class="button button-primary"
+              href="https://developer.atlassian.com/console/install/dd458d0d-44ec-4274-9e40-0e52a41d55a1?signature=AYABeEWQrhrWdWHptA8CDpa6ircAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBkN6DW5gvP9g5Xn6h%2BYTuwAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDGwg3f7Yjc0UD%2BL72QIBEIA7qOw11fcsonRm6Aq%2B%2F%2FNc5nu7NJAIh7zXvNQJSd%2B0abeFERUUdPc1IQGApwPIxDc8Ib7Av9qOhMZK%2FaIAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH%2FWH0TDpSShd7xb7eWFVJTAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMKNClUxaB0s8oKAXUAgEQgDudrKaupHBYBsvlaCjyyQxOZrqF6TWxpaGXTPxLpG26K6%2FW2Ff2%2FNrFDuA28%2FY9FKx9Ui3kYtRy3ukGvgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAd2yy1PkTl%2BCCsllR6srJcYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxBd9cuad4BoTXyXwECARCAO%2Bu%2FoAQAN92wl8aLeNXu7CA833KAKz%2B7kd2wocN39Sf%2BZP2wE6iW2tkxEIqH6v%2ByezHRGCh%2BE3MGtVOoAgAAAAAMAAAQAAAAAAAAAAAAAAAAAM2XD5lU90BP%2BKagS8rzPLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJzBQO2Q9aTdxdN349ChadBJlzq1H1GF7pYAonhDzQQFrINGnWSCOIyIt89jYZsLN8it4JlF%2FbktVIMpKFQ0cHixuE%3D&product=confluence&product=jira"
+              target="_blank"
+              rel="noreferrer"
+              ><img src="public/icons/atlassian.svg" alt="" /> Install SeaForge</a
+            >
+            <a
+              class="button button-youtube"
+              href="https://youtu.be/PCtJoLdMUg8"
+              target="_blank"
+              rel="noreferrer"
+              ><img src="public/icons/youtube.svg" alt="" /> Watch the demo</a
+            >
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <div class="wrap">
+        <div class="footer-row">
+          <a class="footer-brand" href="#top">
+            <img src="public/icon.png" alt="" />
+            <span>SeaForge</span>
+          </a>
+          <nav class="footer-links" aria-label="Footer navigation">
+            <a
+              href="https://developer.atlassian.com/console/install/dd458d0d-44ec-4274-9e40-0e52a41d55a1?signature=AYABeEWQrhrWdWHptA8CDpa6ircAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBkN6DW5gvP9g5Xn6h%2BYTuwAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDGwg3f7Yjc0UD%2BL72QIBEIA7qOw11fcsonRm6Aq%2B%2F%2FNc5nu7NJAIh7zXvNQJSd%2B0abeFERUUdPc1IQGApwPIxDc8Ib7Av9qOhMZK%2FaIAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH%2FWH0TDpSShd7xb7eWFVJTAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMKNClUxaB0s8oKAXUAgEQgDudrKaupHBYBsvlaCjyyQxOZrqF6TWxpaGXTPxLpG26K6%2FW2Ff2%2FNrFDuA28%2FY9FKx9Ui3kYtRy3ukGvgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAd2yy1PkTl%2BCCsllR6srJcYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxBd9cuad4BoTXyXwECARCAO%2Bu%2FoAQAN92wl8aLeNXu7CA833KAKz%2B7kd2wocN39Sf%2BZP2wE6iW2tkxEIqH6v%2ByezHRGCh%2BE3MGtVOoAgAAAAAMAAAQAAAAAAAAAAAAAAAAAM2XD5lU90BP%2BKagS8rzPLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJzBQO2Q9aTdxdN349ChadBJlzq1H1GF7pYAonhDzQQFrINGnWSCOIyIt89jYZsLN8it4JlF%2FbktVIMpKFQ0cHixuE%3D&product=confluence&product=jira"
+              target="_blank"
+              rel="noreferrer"
+              ><img src="public/icons/atlassian.svg" alt="" /> Atlassian Installation App</a
+            >
+            <a
+              href="https://gitlab.com/ariesrandy-labs3/seaforge"
+              target="_blank"
+              rel="noreferrer"
+              ><img src="public/icons/gitlab.svg" alt="" /> GitLab</a
+            >
+            <a
+              href="https://youtu.be/PCtJoLdMUg8"
+              target="_blank"
+              rel="noreferrer"
+              ><img src="public/icons/youtube.svg" alt="" /> Demo</a
+            >
+            <a
+              href="https://babysea.ai/support"
+              target="_blank"
+              rel="noreferrer"
+              ><img src="public/icons/babysea.png" alt="" /> Support</a
+            >
+          </nav>
+        </div>
+        <p class="copyright">
+          &copy; 2026 SeaForge by BabySea.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

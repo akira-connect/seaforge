@@ -12,7 +12,7 @@ Turn your work context into production visuals. Rovo reads your Jira issues and 
 
 [![Atlassian Marketplace](https://custom-icon-badges.demolab.com/badge/atlassian-marketplace-1868DB?style=for-the-badge&logo=atlassian&logoColor=white)](https://marketplace.atlassian.com/3162284244)
 [![Atlassian Install](https://custom-icon-badges.demolab.com/badge/atlassian-install-1868DB?style=for-the-badge&logo=atlassian&logoColor=white)](https://developer.atlassian.com/console/install/dd458d0d-44ec-4274-9e40-0e52a41d55a1?signature=AYABeEWQrhrWdWHptA8CDpa6ircAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucBkN6DW5gvP9g5Xn6h%2BYTuwAAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDGwg3f7Yjc0UD%2BL72QIBEIA7qOw11fcsonRm6Aq%2B%2F%2FNc5nu7NJAIh7zXvNQJSd%2B0abeFERUUdPc1IQGApwPIxDc8Ib7Av9qOhMZK%2FaIAB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgH%2FWH0TDpSShd7xb7eWFVJTAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMKNClUxaB0s8oKAXUAgEQgDudrKaupHBYBsvlaCjyyQxOZrqF6TWxpaGXTPxLpG26K6%2FW2Ff2%2FNrFDuA28%2FY9FKx9Ui3kYtRy3ukGvgAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAd2yy1PkTl%2BCCsllR6srJcYAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAxBd9cuad4BoTXyXwECARCAO%2Bu%2FoAQAN92wl8aLeNXu7CA833KAKz%2B7kd2wocN39Sf%2BZP2wE6iW2tkxEIqH6v%2ByezHRGCh%2BE3MGtVOoAgAAAAAMAAAQAAAAAAAAAAAAAAAAAM2XD5lU90BP%2BKagS8rzPLn%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADJzBQO2Q9aTdxdN349ChadBJlzq1H1GF7pYAonhDzQQFrINGnWSCOIyIt89jYZsLN8it4JlF%2FbktVIMpKFQ0cHixuE%3D&product=confluence&product=jira)
-[![Demo](https://custom-icon-badges.demolab.com/badge/video-demo-FF0000?style=for-the-badge&logo=youtube2)](https://youtu.be)
+[![Demo](https://custom-icon-badges.demolab.com/badge/video-demo-FF0000?style=for-the-badge&logo=youtube2)](https://youtu.be/PCtJoLdMUg8)
 [![Blog](https://custom-icon-badges.demolab.com/badge/builder-blog-000000?style=for-the-badge&logo=aws&logoColor=white)](https://builder.aws.com/content/3NPDnj7JmcEX6NWPlmQa2mADUKx/seaforge-ai-image-generation-for-jira-and-confluence)
 [![Launch](https://custom-icon-badges.demolab.com/badge/product_hunt-launch-FF6154?style=for-the-badge&logo=producthunt&logoColor=white)](https://www.producthunt.com/products/seaforge)
 [![License](https://custom-icon-badges.demolab.com/badge/license-apache_2.0-059669?style=for-the-badge&logo=apache&logoColor=white)](LICENSE)
@@ -78,6 +78,12 @@ Turn your work context into production visuals. Rovo reads your Jira issues and 
 <img src="public/confluence-4.png" alt="SeaForge Dashboard in Confluence" />
 
 **Confluence Dashboard** → Access SeaForge from Apps → SeaForge Dashboard. The same quota counter and API key management, shared site-wide with Jira.
+
+<br/>
+
+<img src="public/team-work-graph.png" alt="SeaForge Teamwork Graph connector showing indexed objects" />
+
+**Teamwork Graph Provenance** → Connect your BabySea API key in the Connectors dashboard. SeaForge indexes every generation with full provenance; model, prompt, creator, source issue, making assets discoverable in Rovo Search.
 
 </div>
 

@@ -130,7 +130,7 @@ export async function runwayGenerate(payload, context) {
     try {
       reservedSlot = await reserveSlot(accountId);
       // Read remaining for logging (informational, not a gate)
-      const remaining = 5 - reservedSlot; // approximate, for logging only
+      const remaining = 20 - reservedSlot; // approximate, for logging only
       console.log(
         `[SeaForge Runway] reserved genId=${reservedSlot}, remaining≈${remaining}`,
       );
