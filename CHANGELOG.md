@@ -11,6 +11,56 @@ All notable changes will be documented here. The format follows [Keep a Changelo
 
 ---
 
+## [9.2.0] - 2026-12-22
+
+### Added
+
+- SeaForge homepage (`index.html`): Static landing page at
+  [seaforge.babysea.live](https://seaforge.babysea.live) for Atlassian users
+  and hackathon judges. Includes hero section, 8-stat proof strip, 6 feature
+  cards, screenshot gallery (Jira, Confluence, Rovo, Teamwork Graph), 4-step
+  workflow, models section (8 models across 2 providers), MCP section with
+  compatible agent icons, getting started guide, 17-item FAQ, and closing CTA.
+  Open Graph and Twitter Card meta tags with CDN-hosted card image.
+- MCP section on homepage: Dedicated section showing 5 compatible agents
+  (GitHub Copilot, Claude Code, Cursor, Windsurf, VS Code) with brand icons
+  and all 10 exposed Forge MCP tools.
+- Standalone MCP server (`mcp/`): TypeScript MCP server for open-source users
+  to connect SeaForge tools to external AI agents without Atlassian Forge.
+  Mirrors all 10 Forge MCP tools with BabySea, Runway, and Atlassian REST
+  clients. Supports Claude Code, Cursor, VS Code, and Windsurf.
+
+### Changed
+
+- Homepage proof strip expanded from 4 to 8 items: added Atlassian surfaces,
+  Jira & Confluence native, text/image editing modes, and unlimited with key.
+- Homepage FAQ expanded from 10 to 17 questions: added models, attach/insert
+  workflow, Teamwork Graph, MCP, data storage, stale key troubleshooting, and
+  text-link rendering.
+- Feature card icons: paired icons now render in separate boxes instead of a
+  shared background. MCP feature card uses Forge icon.
+- Icon paths reorganized into subfolders: `atlassian/`, `inference/`, `mcp/`,
+  `git/`, `infra/`, `platform/`, `social-media/`, `support/`.
+- Screenshot paths moved from `public/` to `public/platform/`.
+- GUIDE.md Section 6: replaced "coming soon" with actual Jira panel attach
+  steps (feature exists in code). Section 7: replaced vague dashboard
+  description with Confluence page attachment upload steps.
+- GUIDE.md: added "Available models" table with all 8 models, speeds, and
+  21:9 availability note.
+- Submission "Confluence Dashboard" description corrected: dashboard is for
+  quota and API key management, not direct image insertion.
+
+### Fixed
+
+- AGENTS.md: stale free tier count "5 free images" → "20 free images" (bumped
+  in v8.8.0). Function count "12" → "13" (matches manifest). Added missing
+  `seaforge-panel.jsx` to file structure tree.
+- `skills/generate-images/SKILL.md`: three stale "5 images" references updated
+  to "20 images" to match current `FREE_TIER_LIMIT`.
+- `quota.js` code comments: stale "5 property keys" and "5 slots" references
+  updated to "20" to match `FREE_TIER_LIMIT = 20`.
+- OG image URL updated to CDN: `https://cdn.babysea.live/assets/oss/seaforge-card.png`.
+
 ## [9.1.0] - 2026-12-22
 
 ### Fixed
