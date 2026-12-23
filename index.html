@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="SeaForge brings context-aware AI image generation to Jira, Confluence, and Rovo. Turn work in progress into visuals your team can use."
+      content="Turn your work context into production visuals. Rovo reads your Jira issues and Confluence pages, generates images through Runway and BabySea, and delivers them back with full provenance."
     />
     <meta name="theme-color" content="#f5f9ff" />
     <meta property="og:type" content="website" />
@@ -19,7 +19,40 @@
     <meta name="twitter:image" content="https://cdn.babysea.live/assets/oss/seaforge-card.png" />
     <title>SeaForge: AI Image Generation for Jira & Confluence</title>
     <link rel="icon" href="public/favicon.ico" sizes="any" />
+    <link rel="icon" href="public/favicon/favicon-32x32.png" sizes="32x32" type="image/png" />
+    <link rel="icon" href="public/favicon/favicon-16x16.png" sizes="16x16" type="image/png" />
+    <link rel="apple-touch-icon" href="public/favicon/apple-touch-icon.png" />
+    <link rel="manifest" href="public/manifest.json" />
     <link rel="canonical" href="https://seaforge.babysea.live/" />
+    <link rel="alternate" type="text/plain" href="https://seaforge.babysea.live/llms.txt" title="LLM Context" />
+    <link rel="alternate" type="application/json" href="https://seaforge.babysea.live/agent-capabilities.json" title="Agent Capabilities" />
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      "name": "SeaForge",
+      "description": "Turn your work context into production visuals. Rovo reads your Jira issues and Confluence pages, generates images through Runway and BabySea, and delivers them back with full provenance.",
+      "url": "https://seaforge.babysea.live",
+      "applicationCategory": "DesignApplication",
+      "operatingSystem": "Web",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD",
+        "description": "Free tier: 20 AI-generated images per user, unlimited with your own API key"
+      },
+      "author": {
+        "@type": "Organization",
+        "name": "BabySea, Inc.",
+        "url": "https://babysea.ai"
+      },
+      "license": "https://www.apache.org/licenses/LICENSE-2.0",
+      "codeRepository": "https://gitlab.com/ariesrandy-labs3/seaforge",
+      "programmingLanguage": ["JavaScript"],
+      "runtimePlatform": "Atlassian Forge",
+      "keywords": "ai image generation, jira, confluence, rovo, atlassian, forge, mcp, runway, babysea, open source"
+    }
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
@@ -1355,7 +1388,7 @@
             <strong>20</strong><span>free image generations per user</span>
           </div>
           <div class="proof-item">
-            <strong>8</strong><span>frontier models chosen for you</span>
+            <strong>8</strong><span>provider/model combinations</span>
           </div>
           <div class="proof-item">
             <strong>6</strong><span>aspect ratios picked from context</span>
@@ -1856,12 +1889,13 @@
           <details>
             <summary>Which models can I use?</summary>
             <p>
-              SeaForge offers 8 models across two providers. Via Runway:
-              Nano Banana 3 and 2.1 (Google), GPT Image 2.6 Sunburst and
-              2.5 Flare (OpenAI), Runway Gen 4 Image and Gen 4 Image Turbo.
-              Via BabySea: Runway Gen 4 Image and Gen 4 Image Turbo. The
-              agent picks the best model from your active provider
-              automatically.
+              SeaForge offers 8 provider/model combinations across two providers.
+              Via Runway (6): Nano Banana 3 and 2.1 (Google inference),
+              GPT Image 2.6 Sunburst and 2.5 Flare (OpenAI inference),
+              Runway Gen 4 Image and Gen 4 Image Turbo (Runway inference).
+              Via BabySea (2): Runway Gen 4 Image and Gen 4 Image Turbo
+              accessed through BabySea&rsquo;s simplified API. The agent picks
+              the best model from your active provider automatically.
             </p>
           </details>
           <details>

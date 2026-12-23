@@ -1,0 +1,154 @@
+# SeaForge - Full LLM Context
+
+> Turn your work context into production visuals. Rovo reads your Jira issues and Confluence pages, generates images through Runway and BabySea, and delivers them back with full provenance.
+
+This file provides comprehensive context about SeaForge for AI systems evaluating the project. For a concise summary, see [llms.txt](https://seaforge.babysea.live/llms.txt).
+
+---
+
+## Problem
+
+Teams create Jira issues and Confluence pages describing products, features, and campaigns - but turning that written context into visuals requires switching to a separate tool, re-describing the work, picking a model, choosing a resolution, and writing a prompt. The visual result is disconnected from the work that inspired it.
+
+## Solution
+
+SeaForge brings AI image generation directly into Atlassian. The Rovo agent reads attached Jira issues and Confluence pages, extracts visual direction from descriptions, labels, and content, recommends a model, aspect ratio, and prompt, then generates after user approval. Every generation is recorded in the Teamwork Graph with full provenance.
+
+1. **Context reading**: Rovo reads Jira issue descriptions, labels, comments, and Confluence page content
+2. **Model recommendation**: Agent selects the best model from the active provider based on the task
+3. **Prompt engineering**: Agent builds a detailed visual prompt grounded in the work context
+4. **User approval**: Agent presents the recommendation and waits for confirmation before generating
+5. **Generation**: Image generated through Runway or BabySea with the confirmed parameters
+6. **Provenance**: Every generation recorded in Teamwork Graph (model, prompt, creator, source, timestamp)
+7. **Delivery**: Image can be attached to Jira issues, inserted into Confluence pages, or downloaded
+
+## Key Features
+
+### Work Context Grounding
+SeaForge doesn't start from a blank prompt. It reads the full content of attached Jira issues (summary, description, labels, comments) and Confluence pages (title, body, metadata). The agent extracts subject, audience, visual style, colors, and composition from this context.
+
+### Approval Before Execution
+The agent recommends a model, aspect ratio, and prompt, then presents this recommendation to the user. No image is generated until the user confirms. Users can adjust any parameter before approving.
+
+### Two Providers, Eight Models
+SeaForge normalizes generation across two providers:
+
+**Runway** (6 models from 3 inference sources):
+- Nano Banana 3 (Google) - default model, 56 native ratios, thinking levels, up to 14 reference images, max 45K character prompt
+- Nano Banana 2.1 (Google) - 42 native ratios, thinking levels, up to 14 reference images
+- GPT Image 2.6 Sunburst (OpenAI) - 31 ratios, PNG/JPEG/WebP/GIF/SVG output, quality and reasoning effort controls, background transparency, up to 16 reference images, GIF animation support
+- GPT Image 2.5 Flare (OpenAI) - 31 ratios, quality up to "max", up to 16 reference images
+- Runway Gen 4 Image (Runway) - 16 ratios, seed control, up to 3 reference images, content moderation
+- Runway Gen 4 Image Turbo (Runway) - edit-only mode (requires reference image)
+
+**BabySea** (2 models):
+- Runway Gen 4 Image (runway/gen-4-image) - 6 simplified ratios (1:1, 16:9, 9:16, 4:3, 3:4, 21:9), PNG/JPG output
+- Runway Gen 4 Image Turbo (runway/gen-4-image-turbo) - edit-only mode
+
+Note: "8 models" refers to 8 provider/model combinations (6 via Runway + 2 via BabySea). The two BabySea models access Runway Gen 4 through the BabySea API with a simplified schema.
+
+### Aspect Ratio Normalization
+Users select from 6 simplified ratios: 1:1, 16:9, 9:16, 4:3, 3:4, 21:9. SeaForge maps these to each model's native resolution format internally. For example, 1:1 becomes 1024:1024 for Nano Banana models.
+
+### Two Generation Modes
+- **Text-to-image**: Generate from a text prompt (all models)
+- **Image-to-image (edit)**: Generate using a reference image URL as visual input (all models support, Gen 4 Image Turbo requires it)
+
+### Provenance via Teamwork Graph
+Every generation creates a record in the Atlassian Teamwork Graph containing: model used, full prompt, creator account ID, source issue or page, timestamp, provider, and image URL. These records are searchable in Rovo Search, making generated assets discoverable by the whole team.
+
+### Forge MCP Server
+SeaForge exposes all 10 tools through the Forge MCP Server protocol. Compatible external AI agents (GitHub Copilot, Claude Desktop, Cursor, Windsurf, VS Code) can discover and invoke these tools to generate images and read Atlassian context through the site's MCP endpoint.
+
+### Five Atlassian Surfaces
+1. **Jira Issue Panel** - below issue description, shows quota + API key management
+2. **Jira Context Panel** - right sidebar, same controls as issue panel
+3. **Confluence Dashboard** - global page with quota, API key, and page insertion
+4. **Rovo Chat** - conversational generation with the SeaForge agent
+5. **Rovo Search** - discover generated assets via Teamwork Graph
+
+### Quota System
+- 20 free generations per user (site-scoped via Forge App Properties)
+- Atomic reservation via PUT 201/200 (no TOCTOU race conditions)
+- Cross-product: quota shared between Jira and Confluence
+- Unlimited with your own API key (Runway key_ or BabySea bye_)
+
+### Security
+- API keys encrypted in Forge KVS, scoped to individual accounts, never logged or returned to frontend
+- Authorization via asUser() for all user-facing operations
+- asApp() used exclusively for Forge App Properties (quota slots)
+- URL allowlist for SSRF protection (only babysea.live/babysea.ai hosts)
+- Deduplication lock with TTL-based stale recovery for Rovo's dual-dispatch behavior
+
+## MCP Tools (10)
+
+| # | Tool | Verb | Description | Required Inputs | Optional Inputs |
+|---|------|------|-------------|-----------------|-----------------|
+| 1 | babysea-generate | CREATE | Generate image via BabySea | prompt | model, ratio, outputFormat, referenceImageUrl, sourceIssue, sourcePage, sourceType |
+| 2 | babysea-models | GET | List available BabySea models | (none) | (none) |
+| 3 | runway-generate | CREATE | Generate image via Runway | prompt | model, ratio, outputFormat, referenceImageUrl, sourceIssue, sourcePage, sourceType |
+| 4 | runway-models | GET | List available Runway models | (none) | (none) |
+| 5 | check-quota | GET | Check active provider and remaining free generations | (none) | (none) |
+| 6 | suggest-prompt | GET | Suggest detailed prompt from context | context | (none) |
+| 7 | read-issue | GET | Read Jira issue (summary, description, labels, comments) | issueKey | (none) |
+| 8 | search-issues | GET | Search Jira issues via JQL | jql | (none) |
+| 9 | read-page | GET | Read Confluence page content | pageId | (none) |
+| 10 | find-people | GET | Search Atlassian workspace users | query | (none) |
+
+## Architecture
+
+```
+User → Rovo Chat (SeaForge agent)
+  → Step 0: check-quota (discover provider) + read-issue/read-page (gather context) [parallel]
+  → Step 1: Process context → extract visual direction
+  → Step 2: Recommend model, ratio, prompt → present to user
+  → Step 3: User confirms → call runway-generate or babysea-generate
+  → Step 4: Image returned → record provenance in Teamwork Graph
+  → Step 5: User can attach to Jira issue or insert into Confluence page
+```
+
+### Tech Stack
+
+| Layer | Technology |
+|-------|-----------|
+| Runtime | Atlassian Forge (nodejs24.x, ARM64, 256MB) |
+| Frontend | UI Kit 2 (@forge/react) with render: native |
+| Image Generation | Runway SDK + BabySea API |
+| Provenance | Atlassian Teamwork Graph |
+| Secret Storage | Forge KVS (encrypted, per-account) |
+| Quota | Forge App Properties (site-scoped, atomic PUT) |
+| Connector | Teamwork Graph connector for Rovo Search |
+| CI/CD | GitLab CI (lint, test, SAST, Forge deploy) |
+
+### Forge Permissions
+
+- storage:app - Forge KVS for API keys
+- read:jira-user - user identity for authorization
+- read:jira-work, write:jira-work - Jira issue context and attachments
+- read:confluence-content.all, read:page:confluence - Confluence page context
+- write:confluence-content, write:confluence-file - Confluence page insertion
+- read:object:jira, write:object:jira, delete:object:jira - Jira object storage
+
+### Egress Allowlist
+
+Runway: api.dev.runwayml.com, *.runwayml.com, CloudFront CDNs
+BabySea: api.babysea.ai, *.babysea.delivery, cdn.babysea.live
+
+## Cost
+
+- Free tier: 20 images per user (via SeaForge service key through Runway)
+- BYOK: unlimited generations, user pays their own provider costs
+- No SeaForge subscription fee - the app itself is free
+
+## Links
+
+- Website: https://seaforge.babysea.live
+- Source Code: https://gitlab.com/ariesrandy-labs3/seaforge
+- Demo Video: https://youtu.be/PCtJoLdMUg8
+- Article: https://builder.aws.com/content/3NPDnj7JmcEX6NWPlmQa2mADUKx/seaforge-ai-image-generation-for-jira-and-confluence
+- Product Hunt: https://www.producthunt.com/products/seaforge
+- Agent Capabilities: https://seaforge.babysea.live/agent-capabilities.json
+
+## License
+
+Apache License 2.0

@@ -1,0 +1,68 @@
+# SeaForge
+
+> Turn your work context into production visuals. Rovo reads your Jira issues and Confluence pages, generates images through Runway and BabySea, and delivers them back with full provenance.
+
+Context in. Visuals out. Rovo orchestrates.
+
+## Links
+
+- [Website](https://seaforge.babysea.live)
+- [Source Code](https://gitlab.com/ariesrandy-labs3/seaforge)
+- [Demo Video](https://youtu.be/PCtJoLdMUg8)
+- [Article](https://builder.aws.com/content/3NPDnj7JmcEX6NWPlmQa2mADUKx/seaforge-ai-image-generation-for-jira-and-confluence)
+- [Getting Started Guide](https://gitlab.com/ariesrandy-labs3/seaforge/-/blob/main/GUIDE.md)
+- [Full LLM Context](https://seaforge.babysea.live/llms-full.txt)
+- [Agent Capabilities](https://seaforge.babysea.live/agent-capabilities.json)
+
+## What it does
+
+- Reads Jira issues and Confluence pages for visual context
+- Recommends model, aspect ratio, and prompt based on work context
+- Generates images through Runway (6 models) and BabySea (2 models) providers
+- Waits for user approval before generating (no surprise costs)
+- Records every generation in Atlassian Teamwork Graph with full provenance
+- Exposes 10 MCP tools for external AI agents (GitHub Copilot, Claude, Cursor, Windsurf)
+- 20 free generations per user, unlimited with your own API key
+- Works across 5 Atlassian surfaces: Jira Issue Panel, Jira Context Panel, Confluence Dashboard, Rovo Chat, Rovo Search
+
+## Providers and Models
+
+### Runway (6 models, 3 inference sources)
+- Nano Banana 3 (Google) - default, 56 native ratios, thinking levels
+- Nano Banana 2.1 (Google) - 42 native ratios, thinking levels
+- GPT Image 2.6 Sunburst (OpenAI) - 31 ratios, PNG/JPEG/WebP/GIF/SVG, background transparency
+- GPT Image 2.5 Flare (OpenAI) - 31 ratios, quality up to "max"
+- Runway Gen 4 Image (Runway) - 16 ratios, seed control, content moderation
+- Runway Gen 4 Image Turbo (Runway) - edit-only (requires reference image)
+
+### BabySea (2 models)
+- Runway Gen 4 Image - 6 simplified ratios, PNG/JPG
+- Runway Gen 4 Image Turbo - edit-only
+
+## MCP Tools (10)
+
+| Tool | Verb | Purpose |
+|------|------|---------|
+| babysea-generate | CREATE | Generate image via BabySea |
+| babysea-models | GET | List BabySea models |
+| runway-generate | CREATE | Generate image via Runway |
+| runway-models | GET | List Runway models |
+| check-quota | GET | Check active provider and remaining free generations |
+| suggest-prompt | GET | Get prompt recommendations from context |
+| read-issue | GET | Read Jira issue details |
+| search-issues | GET | Search Jira issues via JQL |
+| read-page | GET | Read Confluence page content |
+| find-people | GET | Search Atlassian workspace users |
+
+## Tech Stack
+
+- Atlassian Forge (nodejs24.x, ARM64, 256MB)
+- UI Kit 2 (@forge/react) with render: native
+- Runway SDK + BabySea API
+- Teamwork Graph for provenance
+- Forge KVS for encrypted API key storage
+- Forge App Properties for site-scoped quota
+
+## License
+
+Apache License 2.0

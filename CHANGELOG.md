@@ -11,6 +11,32 @@ All notable changes will be documented here. The format follows [Keep a Changelo
 
 ---
 
+## [9.2.2] - 2026-12-23
+
+### Added
+
+- **AI discoverability files** (`public/`): `llms.txt`, `llms-full.txt`,
+  `robots.txt`, `sitemap.xml`, `agent-capabilities.json`, and `manifest.json`.
+  Enables AI systems (ChatGPT, Claude, Gemini, Perplexity) to accurately
+  describe SeaForge's capabilities, models, and MCP tools.
+- **Agent Capability Manifest** (`public/agent-capabilities.json`): Machine-
+  readable JSON describing all 10 MCP tools with inputs, outputs, cost
+  implications, permission boundaries, and approval requirements. Lists all
+  8 provider/model combinations, 5 Atlassian surfaces, and security model.
+- **Schema.org JSON-LD** (`index.html`): Structured `SoftwareApplication`
+  markup for Google, Bing, and AI search rich results.
+- **HTML link tags** (`index.html`): `<link rel="alternate">` for `llms.txt`
+  and `agent-capabilities.json` discovery by crawlers.
+- **Full favicon set** (`index.html`): Added `favicon-32x32.png`,
+  `favicon-16x16.png`, `apple-touch-icon.png`, and `manifest.json` refs.
+
+### Changed
+
+- **Model count wording** (`index.html`): "8 frontier models" → "8
+  provider/model combinations" in proof strip and FAQ to clarify that
+  BabySea's 2 models access Runway Gen 4 through the BabySea API.
+- **Meta description** (`index.html`): Aligned with README canonical text.
+
 ## [9.2.1] - 2026-12-22
 
 ### Added

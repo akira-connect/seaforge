@@ -1,0 +1,12 @@
+User-agent: *
+Allow: /
+Allow: /llms.txt
+Allow: /llms-full.txt
+Allow: /agent-capabilities.json
+
+Sitemap: https://seaforge.babysea.live/sitemap.xml
+
+# LLM context files
+# llms.txt: https://seaforge.babysea.live/llms.txt
+# llms-full.txt: https://seaforge.babysea.live/llms-full.txt
+# Agent capabilities: https://seaforge.babysea.live/agent-capabilities.json

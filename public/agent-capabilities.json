@@ -1,0 +1,264 @@
+{
+  "name": "SeaForge",
+  "version": "9.0.0",
+  "description": "Turn your work context into production visuals. Rovo reads your Jira issues and Confluence pages, generates images through Runway and BabySea, and delivers them back with full provenance.",
+  "homepage": "https://seaforge.babysea.live",
+  "repository": "https://gitlab.com/ariesrandy-labs3/seaforge",
+  "license": "Apache-2.0",
+  "author": {
+    "name": "BabySea, Inc.",
+    "url": "https://babysea.ai"
+  },
+  "platform": {
+    "runtime": "Atlassian Forge",
+    "nodeVersion": "24.x",
+    "architecture": "ARM64",
+    "memoryLimit": "256MB"
+  },
+  "integrations": [
+    "Atlassian Jira",
+    "Atlassian Confluence",
+    "Atlassian Rovo",
+    "Atlassian Teamwork Graph",
+    "Forge MCP Server"
+  ],
+  "providers": {
+    "runway": {
+      "description": "Runway API with 6 frontier models from 3 inference sources",
+      "keyPrefix": "key_",
+      "freeTier": {
+        "generations": 20,
+        "scope": "per-user, site-wide"
+      },
+      "models": [
+        {
+          "slug": "nano_banana_3",
+          "name": "Nano Banana 3",
+          "inference": "Google",
+          "capabilities": ["text-to-image", "image-to-image"],
+          "maxReferenceImages": 14,
+          "maxPromptLength": 45000,
+          "nativeRatios": 56,
+          "thinkingLevels": ["minimal", "medium", "high"],
+          "default": true
+        },
+        {
+          "slug": "nano_banana_2.1",
+          "name": "Nano Banana 2.1",
+          "inference": "Google",
+          "capabilities": ["text-to-image", "image-to-image"],
+          "maxReferenceImages": 14,
+          "nativeRatios": 42,
+          "thinkingLevels": ["minimal", "medium", "high"]
+        },
+        {
+          "slug": "gpt_image_2_6_sunburst",
+          "name": "GPT Image 2.6 Sunburst",
+          "inference": "OpenAI",
+          "capabilities": ["text-to-image", "image-to-image"],
+          "maxReferenceImages": 16,
+          "nativeRatios": 31,
+          "outputFormats": ["png", "jpeg", "webp", "gif", "svg"],
+          "features": [
+            "background-transparency",
+            "gif-animation",
+            "quality-control",
+            "reasoning-effort"
+          ]
+        },
+        {
+          "slug": "gpt_image_2_5_flare",
+          "name": "GPT Image 2.5 Flare",
+          "inference": "OpenAI",
+          "capabilities": ["text-to-image", "image-to-image"],
+          "maxReferenceImages": 16,
+          "nativeRatios": 31,
+          "features": ["quality-max"]
+        },
+        {
+          "slug": "gen4_image",
+          "name": "Runway Gen 4 Image",
+          "inference": "Runway",
+          "capabilities": ["text-to-image", "image-to-image"],
+          "maxReferenceImages": 3,
+          "nativeRatios": 16,
+          "features": ["seed-control", "content-moderation"]
+        },
+        {
+          "slug": "gen4_image_turbo",
+          "name": "Runway Gen 4 Image Turbo",
+          "inference": "Runway",
+          "capabilities": ["image-to-image"],
+          "note": "Edit-only: requires reference image"
+        }
+      ]
+    },
+    "babysea": {
+      "description": "BabySea API with 2 simplified Runway Gen 4 models",
+      "keyPrefix": "bye_",
+      "models": [
+        {
+          "slug": "runway/gen-4-image",
+          "name": "Runway Gen 4 Image",
+          "capabilities": ["text-to-image", "image-to-image"],
+          "simplifiedRatios": ["1:1", "16:9", "9:16", "4:3", "3:4", "21:9"],
+          "outputFormats": ["png", "jpg"],
+          "default": true
+        },
+        {
+          "slug": "runway/gen-4-image-turbo",
+          "name": "Runway Gen 4 Image Turbo",
+          "capabilities": ["image-to-image"],
+          "note": "Edit-only: requires reference image"
+        }
+      ]
+    }
+  },
+  "tools": [
+    {
+      "key": "babysea-generate",
+      "verb": "CREATE",
+      "description": "Generate an image using the BabySea provider",
+      "requiredInputs": ["prompt"],
+      "optionalInputs": [
+        "model",
+        "ratio",
+        "outputFormat",
+        "referenceImageUrl",
+        "sourceIssue",
+        "sourcePage",
+        "sourceType"
+      ],
+      "output": "Image URL with generation metadata",
+      "costImplication": "Consumes 1 free generation or 1 BYOK credit",
+      "requiresApproval": true
+    },
+    {
+      "key": "babysea-models",
+      "verb": "GET",
+      "description": "List available BabySea models with their capabilities",
+      "requiredInputs": [],
+      "output": "Array of model objects with slug, name, and supported features",
+      "costImplication": "None"
+    },
+    {
+      "key": "runway-generate",
+      "verb": "CREATE",
+      "description": "Generate an image using the Runway provider (Google, OpenAI, or Runway inference)",
+      "requiredInputs": ["prompt"],
+      "optionalInputs": [
+        "model",
+        "ratio",
+        "outputFormat",
+        "referenceImageUrl",
+        "sourceIssue",
+        "sourcePage",
+        "sourceType"
+      ],
+      "output": "Image URL with generation metadata",
+      "costImplication": "Consumes 1 free generation or 1 BYOK credit",
+      "requiresApproval": true
+    },
+    {
+      "key": "runway-models",
+      "verb": "GET",
+      "description": "List available Runway models with their capabilities",
+      "requiredInputs": [],
+      "output": "Array of model objects with slug, name, inference source, and supported features",
+      "costImplication": "None"
+    },
+    {
+      "key": "check-quota",
+      "verb": "GET",
+      "description": "Check the user's active provider and remaining free generations",
+      "requiredInputs": [],
+      "output": "Provider name, remaining count, total allowed, whether user has own key",
+      "costImplication": "None"
+    },
+    {
+      "key": "suggest-prompt",
+      "verb": "GET",
+      "description": "Get a detailed image prompt recommendation from text context",
+      "requiredInputs": ["context"],
+      "output": "Suggested prompt text optimized for image generation",
+      "costImplication": "None"
+    },
+    {
+      "key": "read-issue",
+      "verb": "GET",
+      "description": "Read a Jira issue's summary, description, labels, and comments",
+      "requiredInputs": ["issueKey"],
+      "output": "Issue object with summary, description, labels, and recent comments",
+      "costImplication": "None",
+      "permissionBoundary": "Inherits the calling user's Jira permissions via asUser()"
+    },
+    {
+      "key": "search-issues",
+      "verb": "GET",
+      "description": "Search Jira issues using JQL (Jira Query Language)",
+      "requiredInputs": ["jql"],
+      "output": "Array of matching issue summaries",
+      "costImplication": "None",
+      "permissionBoundary": "Inherits the calling user's Jira permissions via asUser()"
+    },
+    {
+      "key": "read-page",
+      "verb": "GET",
+      "description": "Read a Confluence page's title, body content, and metadata",
+      "requiredInputs": ["pageId"],
+      "output": "Page object with title, body, and metadata",
+      "costImplication": "None",
+      "permissionBoundary": "Inherits the calling user's Confluence permissions via asUser()"
+    },
+    {
+      "key": "find-people",
+      "verb": "GET",
+      "description": "Search for users in the Atlassian workspace",
+      "requiredInputs": ["query"],
+      "output": "Array of matching user profiles",
+      "costImplication": "None",
+      "permissionBoundary": "Inherits the calling user's permissions via asUser()"
+    }
+  ],
+  "surfaces": [
+    {
+      "name": "Jira Issue Panel",
+      "type": "jira:issuePanel",
+      "description": "Expandable panel below Jira issue description with quota display and API key management"
+    },
+    {
+      "name": "Jira Context Panel",
+      "type": "jira:issueContext",
+      "description": "Right sidebar panel on Jira issues with quota display and API key management"
+    },
+    {
+      "name": "Confluence Dashboard",
+      "type": "confluence:globalPage",
+      "description": "Full-page dashboard in Confluence with quota, API key, and page insertion controls"
+    },
+    {
+      "name": "Rovo Chat",
+      "type": "rovo:agent",
+      "description": "Conversational AI agent for context-aware image generation"
+    },
+    {
+      "name": "Rovo Search",
+      "type": "graph:connector",
+      "description": "Generated assets searchable in Rovo Search via Teamwork Graph provenance"
+    }
+  ],
+  "security": {
+    "apiKeyStorage": "Forge KVS (encrypted, per-account, never logged)",
+    "authorization": "asUser() for all user-facing operations",
+    "quotaAtomicity": "PUT 201/200 for slot reservation (no TOCTOU race)",
+    "ssrfProtection": "URL allowlist (babysea.live, babysea.ai hosts only)",
+    "deduplication": "Per-accountId lock with TTL-based stale recovery"
+  },
+  "compatibleAgents": [
+    "GitHub Copilot",
+    "Claude Desktop",
+    "Cursor",
+    "Windsurf",
+    "VS Code (via MCP extension)"
+  ]
+}
