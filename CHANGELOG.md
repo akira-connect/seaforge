@@ -11,6 +11,17 @@ All notable changes will be documented here. The format follows [Keep a Changelo
 
 ---
 
+## [Unreleased]
+
+### Static Site (SeaForge Homepage) - 2026-12-25
+
+- Added `wrangler.jsonc` - explicit Worker configuration for `seaforge`
+  (assets-only Worker, no script entry point).
+- Changed Static asset root is now `./public` (`assets.directory` in `wrangler.jsonc`).
+  Files in `public/` are served from the site root, so `public/llms.txt`
+  resolves at `/llms.txt`.
+- Moved `index.html` from the project root into `public/`.
+
 ## [9.2.2] - 2026-12-23
 
 ### Added
