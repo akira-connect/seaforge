@@ -13,6 +13,14 @@ All notable changes will be documented here. The format follows [Keep a Changelo
 
 ## [Unreleased]
 
+### Static Site (SeaForge Homepage) - 2026-12-29
+
+- Fixed all 58 asset paths in `index.html` — removed erroneous `public/`
+  prefix from every `src` and `href` reference (images, icons, favicon,
+  manifest). After the 2026-12-25 move of `index.html` into `public/`,
+  paths like `public/icon.png` resolved to `/public/public/icon.png`,
+  returning 404 for all images, icons, and the web manifest.
+
 ### Static Site (SeaForge Homepage) - 2026-12-25
 
 - Added `wrangler.jsonc` - explicit Worker configuration for `seaforge`
